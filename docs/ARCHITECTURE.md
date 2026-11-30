@@ -110,6 +110,7 @@ A single self-contained page: `public/flythrough/ebc.html`, three.js r128 (`thre
 ### Share cards
 - `lib/share-card.tsx` draws the ember card (glow, sparks, a tilted poster, a headline, a two-line caption, a footer) with `next/og` at 1080x1920.
 - `/api/hype-card/[id]` (Watch Later, "I'm super hyped") and `/api/watched-card/[id]` (a watched log, headline and colours by vibe) use it. `/api/story-card/[id]` is the older "classic" card with its own layout.
+- **Share cards are an admin tool.** The Share buttons (Movies log cards, Watch Later cards, the Wrapped page) only render for the admin, and the three `/api/*-card/[id]` routes return 401 without the admin cookie (a render fetches fonts and draws a large image, so it is not open to anyone). The blog's Share icon is different: it copies a link and is for readers.
 - `components/movies/StoryCardModal.tsx` is the share sheet (preview, Download, Share; a Classic / Poster switch for logs).
 - Output is PNG; the poster cards are large (see NEXT-STEPS).
 

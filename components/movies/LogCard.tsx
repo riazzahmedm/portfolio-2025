@@ -185,9 +185,11 @@ export default function LogCard({
               <Eye size={13} />
             </button>
           )}
-          <button className="gc-btn" onClick={() => setShowStory(true)} title="Share to Instagram Story" style={{ color: '#ffffff' }}>
-            <Share2 size={13} />
-          </button>
+          {isAdmin && (
+            <button className="gc-btn" onClick={() => setShowStory(true)} title="Share to Instagram Story" style={{ color: '#ffffff' }}>
+              <Share2 size={13} />
+            </button>
+          )}
           {isAdmin && onEdit && (
             <button className="gc-btn" onClick={() => onEdit(log)} title="Edit" style={{ color: '#d6c8ff' }}>
               <Pencil size={13} />

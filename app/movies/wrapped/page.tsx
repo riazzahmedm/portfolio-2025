@@ -660,6 +660,8 @@ export default function WrappedPage() {
   const [sectionFilter, setSectionFilter] = useState<'all' | 'movie' | 'series'>('all')
 
   const [shareOpen, setShareOpen] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)   // the share image is the owner's tool, so only the admin gets the Share button
+  useEffect(() => { fetch('/api/auth/admin').then(r => r.json()).then(d => setIsAdmin(!!d.authed)).catch(() => {}) }, [])
 
   // Per-section visibility — drives bar fill animations
   const [genreVisible,    setGenreVisible]    = useState(false)
@@ -963,7 +965,7 @@ export default function WrappedPage() {
         <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
           <NavBack />
 
-          {stats && (
+          {stats && isAdmin && (
             <button type="button" onClick={() => setShareOpen(true)} title="Share" aria-label="Share" style={{ ...navIcon, color: '#b8a0ff' }}>
               <Share2 size={NAV_ICON_SIZE} />
             </button>

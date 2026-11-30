@@ -122,10 +122,12 @@ export default function WatchlistCard({
             <Eye size={13} />
           </button>
         )}
-        {/* The "I'm super hyped" story card — for everyone, like sharing a log */}
-        <button className="gc-btn" onClick={() => setSharing(true)} title="Share as a story" aria-label="Share as a story" style={{ color: '#ff9a3d' }}>
-          <Share2 size={13} />
-        </button>
+        {/* The "I'm super hyped" story card: the owner's Instagram tool, so only the admin sees it */}
+        {isAdmin && (
+          <button className="gc-btn" onClick={() => setSharing(true)} title="Share as a story" aria-label="Share as a story" style={{ color: '#ff9a3d' }}>
+            <Share2 size={13} />
+          </button>
+        )}
         {isAdmin && (
           <button className="gc-btn" onClick={() => onLog(item)} title="Log it now" style={{ color: '#82ff1f' }}>
             <PlayCircle size={14} />

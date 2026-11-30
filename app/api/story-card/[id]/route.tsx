@@ -4,6 +4,7 @@ import { VIBES, PLATFORMS } from '@/lib/movies.types'
 import type { MovieLog } from '@/lib/movies.types'
 import { LOGS_WITH_PLACE, placesNotReady } from '@/lib/movies-select'
 import { screenFormatLabel } from '@/lib/places'
+import { isAdmin } from '@/lib/admin-auth'
 
 export const runtime = 'nodejs'
 
@@ -89,6 +90,8 @@ export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // The share cards are the owner's tool; rendering one fetches fonts and draws a 1080x1920 image, so it is not open to anyone
+  if (!(await isAdmin())) return new Response('Unauthorized', { status: 401 })
   try {
     const { id } = await params
 

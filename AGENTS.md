@@ -30,6 +30,7 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 - **ESLint** is expected to report 0 errors and roughly 70 warnings (mostly `react-hooks/set-state-in-effect` and `<img>`). Do not add new ones. `public/**` is ignored (vendored three.js).
 - **The service worker (`public/sw.js`) caches only the offline page, on purpose.** Do not add caching for pages or API responses without thinking about admin, shop and stale data. Bump `VERSION` when you change what it caches. It registers in production only, so test it with `npm run build && npm start`, not `npm run dev`.
 - **React style warnings:** do not mix a `border` shorthand with `borderStyle` in one style object that changes between renders.
+- **Admin-only features stay admin-only in both places:** hide the control for visitors (`isAdmin` from `/api/auth/admin`) **and** check `isAdmin()` in the route. Share cards and their routes are admin-only; the blog's copy-link Share is public.
 - **Share cards (`next/og`)** fetch fonts from Google at render time, need plain `<img>` tags, and output PNG (1.1 to 1.7 MB for the poster cards). See `lib/share-card.tsx`.
 - **The flythrough is not React.** It is `public/flythrough/ebc.html` with three.js r128. In r128, `InstancedMesh.setColorAt` sizes its colour buffer from the current `count`, so keep the full capacity while building and trim `count` afterwards (see the Lukla block). Overfilling an instanced mesh makes WebGL log "Vertex buffer is not big enough".
 
