@@ -16,6 +16,7 @@ One Next.js app that holds Riaz's portfolio and several personal "modules". Live
 | Blog | `/blog` ("Field Notes") | Stories written in an admin editor; a post can carry an interactive flythrough |
 | Art | `/art` | A gallery of digital art |
 | Flythrough | `/flythrough/ebc` | A scroll-driven 3D trek of Everest Base Camp (a standalone page in `public/`, not React) |
+| Installable app | any page | The site installs as an app (Chrome, Edge, and Add to Home Screen on iPhone); it opens on the hub, with shortcuts such as "Log a place" |
 | Admin | `/admin` | Password-gated dashboard: overview, shop, movies, places, blog, art |
 
 Reading is public everywhere. **Writing is admin-only** (one password, a signed cookie).

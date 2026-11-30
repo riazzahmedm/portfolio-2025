@@ -13,6 +13,7 @@ A handover for whoever (human or AI) works on this next. Written 2026-11-30. Eve
 | Blog | Working, with an optional per-post colour and an interactive flythrough card on the Everest Base Camp post |
 | Art | Working |
 | Everest flythrough | Working: Lukla town walk, a plane that lands on scroll, the trek with day cards, a 360-degree orbit of Everest and end credits about Base Camp, in the portfolio's fonts and the post's colour |
+| Installable app (PWA) | Added: install from the hub (Chrome/Edge prompt, an Add to Home Screen hint on iPhone), an offline page, app icons and shortcuts. **Not yet tried on a real phone** (see "Needs the owner") |
 | Share cards | Watch Later "I'm super hyped" card and a **Poster** card for watched titles (headline and colours follow the vibe), plus the older Classic story card |
 
 Earlier work, for context: a security and quality audit (merged) upgraded Next.js, added shared rate limiting, and tightened several routes; the colour theme, share-copies-link and Hub back button changes for the blog are in.
@@ -25,6 +26,8 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 4. **A movie log's "favourite person" was lost on one title ("Scene") and needs restoring**; the owner has to say who it should be. (Detail was discussed in an earlier session; ask them.)
 5. **Decide the share-card file size.** The Poster cards download as PNG, 1.1 to 1.7 MB. JPEG would be about 200 to 400 KB, using `jpeg-js` and `pngjs` (both already in `node_modules` indirectly but not declared). That needs `npm install`, which was blocked once; the owner said to leave it for now. `sharp` is not an option (it crashes on Vercel here). A no-dependency alternative is a smaller poster image and fewer sparks, for roughly 0.8 to 1 MB.
 6. **Decide whether the Classic story card should drop the "RIAZ" name** the way the new cards did.
+
+7. **Try the installable app on your phone** after the next deploy: open the site, install it (Chrome: menu, Install app; iPhone Safari: Share, Add to Home Screen), check the icon, that it opens on the hub, the long-press shortcuts, and the offline page (turn on airplane mode and open it).
 
 ## Known issues and tech debt
 
@@ -49,7 +52,7 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 
 **Site-wide**
 5. Search across the whole site (a command palette or a hub search): movies, places, posts, art.
-6. Installable PWA with a "Log a place" shortcut, since Been there is logged from a phone.
+6. ~~Installable PWA~~ Done (manifest, icons, offline page, Install button, "Log a place" shortcut). Possible follow-ups: cache the app shell for faster launches, and a push-notification reminder to log a visit.
 7. Blog: RSS, related posts, a share image per post; add place and movie pages to the sitemap.
 8. Accessibility and performance pass (keyboard focus, contrast of the dim text on dark pages, a Lighthouse run, the weight of the big images and videos in `public/`).
 

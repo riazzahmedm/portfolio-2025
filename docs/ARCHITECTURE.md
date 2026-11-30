@@ -112,5 +112,12 @@ A single self-contained page: `public/flythrough/ebc.html`, three.js r128 (`thre
 - `components/movies/StoryCardModal.tsx` is the share sheet (preview, Download, Share; a Classic / Poster switch for logs).
 - Output is PNG; the poster cards are large (see NEXT-STEPS).
 
+### Installable app (PWA)
+- **Manifest:** `app/manifest.ts` (served at `/manifest.webmanifest`). The installed app opens on `/hub`, is `standalone` and portrait, and has three long-press shortcuts: Log a place (`/admin?tab=places`), Been there and Watchlog.
+- **Icons:** `public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, plus `app/apple-icon.png` (Next links it automatically). They are the Riaz stamp (`public/shop-logo.png`) on the site's near-black. Regenerate with `node scripts/generate-icons.mjs` (uses `sharp` locally only).
+- **Service worker:** `public/sw.js`, registered in production only by `components/providers/RegisterServiceWorker.tsx`. It is deliberately tiny: page loads go to the network, and only if that fails does it show `public/offline.html`. **It caches nothing else**, so admin, shop and API responses are never stored or served stale. To change the offline page, edit it and bump `VERSION` in `sw.js`. `next.config.ts` serves `/sw.js` with `Cache-Control: no-cache`.
+- **Install button:** `components/ui/InstallApp.tsx` on the hub. Chrome and Edge get a real install prompt; iPhone and iPad Safari get a "Share, then Add to Home Screen" hint (Safari has no install prompt). It hides itself once the app is installed.
+- `app/layout.tsx` exports `viewport` (theme colour `#050505`, dark colour scheme) and `appleWebApp` metadata.
+
 ## Deploy
 Vercel builds `main`. Set the env vars from `.env.example` in the Vercel project. After pushing, wait for the deploy and check the live URL (for example a changed API route or share card). There is **no CI** yet.

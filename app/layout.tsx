@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/lib/theme'
@@ -6,6 +6,7 @@ import CustomCursor from '@/components/ui/CustomCursor'
 import PullToRefresh from '@/components/ui/PullToRefresh'
 import HubBadge from '@/components/ui/HubBadge'
 import HoverGuard from '@/components/ui/HoverGuard'
+import RegisterServiceWorker from '@/components/providers/RegisterServiceWorker'
 import { Toaster } from 'sonner'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
@@ -48,11 +49,15 @@ const spaceMono = Space_Mono({
 
 const TITLE = `${SITE_NAME} — Senior Software Engineer`
 
+// The browser bar and the installed app's status bar take the site's near-black
+export const viewport: Viewport = { themeColor: '#050505', colorScheme: 'dark' }
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title:       TITLE,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  appleWebApp: { capable: true, title: 'Riaz', statusBarStyle: 'black' },
   authors:     [{ name: SITE_NAME, url: SITE_URL }],
   creator:     SITE_NAME,
   keywords:    ['Riaz Ahmed', 'senior software engineer', 'React', 'Next.js', 'React Native', 'Chennai'],
@@ -87,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <HoverGuard />
           {children}
           <HubBadge />
+          <RegisterServiceWorker />
           <Toaster
             position="bottom-right"
             toastOptions={{

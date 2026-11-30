@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import InstallApp from '@/components/ui/InstallApp'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -281,6 +282,7 @@ export default function HubPage() {
             return <Link key={href} {...cardProps}>{body}</Link>
           })}
         </div>
+        <InstallApp />
       </div>
     </>
   )

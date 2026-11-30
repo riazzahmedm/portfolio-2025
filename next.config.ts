@@ -38,7 +38,14 @@ const nextConfig: NextConfig = {
     const headers = process.env.NODE_ENV === 'production'
       ? securityHeaders
       : securityHeaders.filter(h => h.key !== 'X-Frame-Options')
-    return [{ source: '/:path*', headers }]
+    return [
+      { source: '/:path*', headers },
+      // The service worker must never be served from a cache, so a new version is picked up straight away
+      { source: '/sw.js', headers: [
+        { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+      ] },
+    ]
   },
   images: {
     remotePatterns: [
