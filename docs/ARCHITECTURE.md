@@ -28,6 +28,7 @@ public/flythrough/ebc.html  ── a standalone three.js page, served through a 
 - The cookie value is `<expiresAtMs>.<HMAC-SHA256>`, signed with `ADMIN_COOKIE_SECRET` (`lib/admin-auth.ts`). `isAdmin()` verifies it.
 - **Every write route calls `isAdmin()` first.** The UI also asks `GET /api/auth/admin` to decide whether to show admin buttons, but the server check is the real one.
 - `/admin` is a password gate (`components/admin/PasswordGate.tsx`) over tabs: overview, shop, movies, places, blog, art.
+- **Reaching the admin from the installed app** (which has no address bar): the RIAZ stamp in the Movies header (`components/movies/AmbientHeader.tsx`) links to `/admin?tab=movies`. Signed-out visitors who tap it just see the password gate. The nav bars also have a `+` that goes to the relevant admin tab once you are signed in.
 
 ### Shop customers
 - Email one-time code through Supabase Auth (`/api/shop/auth/send-otp`, `verify-otp`). Rate-limited per email (1 a minute) and per address (10 an hour).

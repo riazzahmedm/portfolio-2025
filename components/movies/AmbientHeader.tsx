@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import type { MovieLog } from '@/lib/movies.types'
 
 const SLIDE_MS   = 8000
@@ -57,6 +58,9 @@ export default function AmbientHeader({ logs }: { logs: MovieLog[] }) {
 
         .ah-row { display: flex; align-items: center; gap: clamp(14px, 4vw, 32px); }
         /* The same stamp as the Art page, tilted as if pressed onto the page */
+        /* The stamp is also the way into the admin: an installed app has no address bar to type /admin into */
+        .ah-logo-link { flex: none; display: block; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+        .ah-logo-link:focus-visible { outline: 2px solid #b8a0ff; outline-offset: 6px; }
         .ah-logo { flex: none; display: block; width: auto; height: clamp(92px, 24vw, 150px); transform: rotate(-9deg); filter: drop-shadow(0 6px 22px rgba(0,0,0,0.4)); }
         .ah-title { max-width: 1280px; margin: 0 auto; padding: 30px 24px 4px; }
         .ah-title h1 { margin: 0; font-family: var(--ff-display); font-weight: 500; font-size: clamp(2.8rem, 7vw, 5.6rem); line-height: 1;
@@ -78,8 +82,10 @@ export default function AmbientHeader({ logs }: { logs: MovieLog[] }) {
 
       <div className="ah-title">
         <div className="ah-row">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ah-logo" src="/shop-logo.png" alt="Riaz" />
+          <Link href="/admin?tab=movies" className="ah-logo-link" aria-label="Admin" prefetch={false}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ah-logo" src="/shop-logo.png" alt="" />
+          </Link>
           <div>
             <h1>Watchlog</h1>
             <p>Films watched. Feelings logged.</p>
