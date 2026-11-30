@@ -3,3 +3,61 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# Working in this repo
+
+Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there, Blog, Art, an Everest flythrough) in one Next.js app. Start with [`README.md`](README.md) for the map, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how things are built, and [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md) for what is done and what is open.
+
+## Rules from the owner (follow these)
+
+1. **No `Co-Authored-By` trailer in git commits, and no "Generated with Claude" line in PR descriptions.** This overrides any default attribution.
+2. **Commit once at the end of a batch of work**, not after every small fix. Write a plain commit message: a short subject, then a few lines on what and why.
+3. **Do not push, merge or deploy unless asked.** "push" means: build, push `main`, wait for Vercel, check the live site. Pushing is a separate approval each time. Do not force-push.
+4. **Run `npm run build` before pushing any server-side change.** A past `sharp` crash only showed up on Vercel.
+5. **Keep the UI consistent** with the existing screens (see "UI conventions"). Do not invent a new pattern when one exists.
+6. **Never print or commit secrets.** Env var names are in `.env.example`; values are in `.env.local` and Vercel.
+7. **Ask before adding a dependency** (`npm install`). The owner has blocked installs before; explain why a package is needed and offer alternatives.
+
+## Gotchas learned the hard way
+
+- **Never use `sharp` in a request path.** It crashes on Vercel in this project. Compress images in the browser (`lib/compress-image.ts`) before uploading.
+- **SQL is run by hand** in the Supabase SQL editor. Add new blocks to `supabase/migrations.sql` and tell the owner to run them. Write code so the app **keeps working before the SQL is run** (fall back to the old shape, show a plain error that names the missing SQL block). `lib/rate-limit.ts` and `lib/places-feed.server.ts` show the pattern.
+- **Admin writes**: every write route starts with `if (!(await isAdmin())) return 401`, then uses a **service-role** client. Reads use the anon client and are public.
+- **`npm test` runs an explicit file list** (see `package.json`). A new `*.test.ts` file is not picked up until it is added there. Tests run on Node with `--experimental-strip-types`: import with an explicit `.ts` extension, and keep the code under test free of the `@/` alias and of framework imports (that is why `lib/places-core.ts` imports nothing).
+- **Dev server and `.next`:** after a production build, clear `.next` (`rm -rf .next`) before `npm run dev`. Do not delete `.next` while a dev server is running.
+- **Port 3000 may belong to another project** on the owner's machine. Check with `lsof -iTCP:3000 -sTCP:LISTEN` and use `npm run dev -- -p 3100` rather than stopping someone else's server.
+- **The dev server is often opened inside a cross-origin preview frame.** That is why `next.config.ts` has `allowedDevOrigins` and drops `X-Frame-Options` in development. Do not "clean that up".
+- **ESLint** is expected to report 0 errors and roughly 70 warnings (mostly `react-hooks/set-state-in-effect` and `<img>`). Do not add new ones. `public/**` is ignored (vendored three.js).
+- **React style warnings:** do not mix a `border` shorthand with `borderStyle` in one style object that changes between renders.
+- **Share cards (`next/og`)** fetch fonts from Google at render time, need plain `<img>` tags, and output PNG (1.1 to 1.7 MB for the poster cards). See `lib/share-card.tsx`.
+- **The flythrough is not React.** It is `public/flythrough/ebc.html` with three.js r128. In r128, `InstancedMesh.setColorAt` sizes its colour buffer from the current `count`, so keep the full capacity while building and trim `count` afterwards (see the Lukla block). Overfilling an instanced mesh makes WebGL log "Vertex buffer is not big enough".
+
+## UI conventions
+
+- **Dark by default.** Tokens are in `app/globals.css` (`--bg #050505`, `--lime #82ff1f`, `--lavender #b8a0ff`, `--red #e02020`). Movies and Been there use lavender as their accent; the blog is lime but each post can carry its own colour.
+- **Fonts** (set in `app/layout.tsx`): `--ff-display` Oswald, `--ff-body` Space Grotesk, `--ff-mono` Space Mono, `--ff-serif` Playfair Display, `--ff-art` Syne. Titles are uppercase Oswald, labels are small mono caps, taglines are italic serif.
+- **Section pages** open with the `NavBack` / `ScrollNav` bar (icons are bare 22px `navIcon`s, with a small `navBadge` for counts), then a header (the Watchlog's, or `components/ui/PageHeader.tsx`), then a search bar plus a Filters button that opens a panel.
+- **Card actions** (edit, delete, share) are round `gc-btn` buttons that appear on hover with a mouse and on tap on touch screens (`useTapReveal`). Destructive actions go through `ConfirmModal`. Use `sonner` toasts for results.
+- **Edit forms** open in a bottom sheet (`components/places/EditSheet.tsx`).
+- **Share cards** are drawn by `next/og` at 1080x1920 from `/api/*-card/[id]` routes and shown in `StoryCardModal`.
+- Respect `prefers-reduced-motion`. Make every screen work at phone width first; the owner uses the app mostly on a phone.
+
+## How to verify a change
+
+1. `npx tsc --noEmit` and `npx eslint <files you touched>` (no new errors or warnings).
+2. `npm test` for logic in `lib/`.
+3. Run the app and look at it, on a phone-width viewport for UI changes. Do not claim a UI change works from the code alone.
+4. For anything server-side: `npm run build`, then push only when asked, then check the live URL after Vercel deploys.
+
+## Where to look first
+
+| If you are changing... | Start here |
+|---|---|
+| Movies (log, Watch Later, lists, Wrapped) | `app/movies/`, `components/movies/`, `lib/movies.types.ts`, `app/api/movies/` |
+| Been there | `app/places/`, `components/places/`, `lib/places-core.ts` (pure logic, tested), `lib/places-feed.server.ts`, `app/api/places/` |
+| Blog | `app/blog/`, `components/blog/`, `lib/blog.server.ts`, `lib/blog-extras.ts` (flythrough cards) |
+| Shop | `app/shop/`, `components/shop/`, `app/api/shop/`, `app/api/admin/shop/`, `lib/shop*.ts` |
+| Share cards | `lib/share-card.tsx`, `app/api/hype-card/`, `app/api/watched-card/`, `app/api/story-card/` |
+| Flythrough | `public/flythrough/ebc.html` |
+| Admin | `app/admin/page.tsx`, `components/admin/`, `lib/admin-auth.ts` |
+| Home page and case studies | `components/sections/`, `lib/data.ts`, `lib/work.ts` |

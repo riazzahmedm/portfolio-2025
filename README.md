@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Riaz Ahmed — portfolio and personal sites
 
-## Getting Started
+One Next.js app that holds Riaz's portfolio and several personal "modules". Live at https://riazz.vercel.app (Vercel, deployed from `main`).
 
-First, run the development server:
+> **Working on this repo as an AI agent?** Read [`AGENTS.md`](AGENTS.md) first (rules, conventions, gotchas), then [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (how it is built) and [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md) (what is done, what is open).
+
+## What is in it
+
+| Module | Route | What it is |
+|---|---|---|
+| Portfolio | `/`, `/work/[slug]` | The home page (hero, projects, experience, skills, contact) and a case-study page per project |
+| Hub | `/hub` | A launcher page linking to every module |
+| Shop | `/shop` | Original digital-art prints: cart, checkout with manual UPI payment, orders, customer sign-in by email code |
+| Movies | `/movies` (+ `/movies/[id]`, `/lists`, `/tracker`, `/wrapped`) | The watch log, Watch Later, curated lists, series progress, a yearly "Wrapped", Instagram story share cards |
+| Been there | `/places` (+ `/places/[id]`) | A timeline of cafes, restaurants, street food, activities and theatre visits, with a wishlist, search, filters and a By place view |
+| Blog | `/blog` ("Field Notes") | Stories written in an admin editor; a post can carry an interactive flythrough |
+| Art | `/art` | A gallery of digital art |
+| Flythrough | `/flythrough/ebc` | A scroll-driven 3D trek of Everest Base Camp (a standalone page in `public/`, not React) |
+| Admin | `/admin` | Password-gated dashboard: overview, shop, movies, places, blog, art |
+
+Reading is public everywhere. **Writing is admin-only** (one password, a signed cookie).
+
+## Stack
+
+- **Next.js 16** (App Router) and **React 19**, TypeScript, Tailwind 4 (tokens mostly in `app/globals.css`, much styling is inline)
+- **Supabase** (Postgres + Storage) for all data. Every Supabase call is server-side, in API routes and server components; there are no `NEXT_PUBLIC_` keys
+- **TMDB** for film metadata, **framer-motion** and **lenis** for motion, **three.js r128** (self-hosted) for the flythrough, **next/og** for the share-card images
+- Hosted on **Vercel**. Payments are manual UPI (the customer pays, then submits the UTR; the admin confirms)
+
+> This is a newer Next.js than most training data covers. Before using an unfamiliar API, read the matching guide in `node_modules/next/dist/docs/`.
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill the values (names and meanings below)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Port 3000 may be taken by another project on the same machine. Use another port: `npm run dev -- -p 3100`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Needed for |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL (all data) |
+| `SUPABASE_ANON_KEY` | Public reads and customer sign-in |
+| `SUPABASE_SERVICE_ROLE_KEY` | Every admin write and server-only tables (never sent to the browser) |
+| `ADMIN_PASSWORD` | The admin login |
+| `ADMIN_COOKIE_SECRET` | Signs the admin session cookie |
+| `TMDB_API_KEY` (and optional `TMDB_BASE_URL`) | Movie search, details, providers |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs (falls back to the Vercel production URL) |
+| `NEXT_DEV_ORIGINS` | Optional, comma-separated extra dev origins |
 
-## Learn More
+The real values live in `.env.local` (git-ignored) and in the Vercel project settings. Never commit them or print them in logs.
 
-To learn more about Next.js, take a look at the following resources:
+### Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All SQL is run by hand in the **Supabase SQL editor**. [`supabase/migrations.sql`](supabase/migrations.sql) holds the incremental blocks (lists, series progress, art, places, visits, rate limits, blog accent). The original base tables (`logs`, `watchlist`, `blog_posts`, the `shop_*` tables) were created earlier in the Supabase dashboard and **there is no full schema file**; see the gap listed in [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md). The app is written to keep working before a new SQL block has been run.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build and server. Run a build before pushing any server-side change |
+| `npm run lint` | ESLint (about 70 warnings are the accepted baseline; there should be 0 errors) |
+| `npm test` | Node's built-in test runner over an **explicit list of files** in `package.json`; a new test file must be added to that list |
+| `npx tsc --noEmit` | Type check |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/                  routes: pages and API routes (app/api/**)
+components/           UI by module: movies, places, blog, shop, art, admin, sections (home page), ui (shared)
+lib/                  server helpers, types and pure logic (the *.test.ts files test the pure parts)
+public/               static files, including the standalone flythrough (public/flythrough/)
+supabase/             migrations.sql (hand-run SQL)
+docs/superpowers/     design specs and implementation plans written for earlier features
+```
+
+## More
+
+- [`AGENTS.md`](AGENTS.md): rules and gotchas for anyone (human or AI) changing the code
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): data model, auth, patterns, and a section per module
+- [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md): current status, open items and the backlog
+- [`docs/superpowers/`](docs/superpowers/): the original specs and plans (shop, hero redesign, Been there)
