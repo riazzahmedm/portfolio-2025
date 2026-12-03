@@ -1,0 +1,41 @@
+# Setting up a new database (Supabase)
+
+Use this when the database is lost or you need a fresh one. The old project (`lbdclifolhxmvlzctltd`, "Portfolio") was deleted in December 2026 by a co-owner of the organisation it lived in; see `docs/NEXT-STEPS.md`. It takes about 15 minutes. Never paste keys into chat, email or a commit.
+
+## 1. Create the project (in an organisation only you belong to)
+1. supabase.com/dashboard, open the **Riaz** organisation (you are its only member), then **New project**.
+2. Name **Portfolio**. Region: the closest to your visitors (Mumbai for India). Generate a strong **database password** and save it in your password manager (the app does not use it, but you need it for emergencies).
+3. Wait about two minutes until the project is ready.
+
+## 2. Create the tables (one paste)
+1. Open **SQL Editor**, **New query**.
+2. Paste the whole of [`supabase/full-schema.sql`](../supabase/full-schema.sql) and press **Run**. It says "Success".
+3. Paste the check query from the bottom of that file and run it. **Every row must show `rls_on = true` and `policies = 0`.** That means the public key can read and write nothing.
+
+## 3. Make the customer sign-in emails carry a code
+The shop signs customers in with a **typed code** from an email, but Supabase's default emails contain only a link.
+1. **Authentication, Emails (Templates)**. Open **Confirm signup** and **Magic Link**.
+2. In both, make the body contain the code, for example: `Your sign-in code is <strong>{{ .Token }}</strong>. It expires in an hour.` Save each.
+3. **Authentication, URL Configuration**: set **Site URL** to `https://riazz.vercel.app`.
+4. Optional but recommended: **Authentication, Emails, SMTP Settings** and connect your own mail provider. Supabase's built-in sender allows only a few emails an hour, which is too few for a shop.
+
+## 4. Point the app at it
+1. **Project Settings, API**: copy the **Project URL**, the **anon** key and the **service_role** key.
+2. Put the three values in `.env.local` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Keep `ADMIN_PASSWORD`, `ADMIN_COOKIE_SECRET` and `TMDB_API_KEY` as they are.
+3. In **Vercel**, project **immersive-portfolio-app**, Settings, Environment Variables: change the same three for Production, Preview and Development, then **Redeploy**.
+4. The service_role key is a master key. It lives only in `.env.local` and Vercel. It never goes into the browser, the repo or a screenshot.
+
+## 5. Check it
+Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. The shop sign-in should email a code.
+
+## 6. Bring the content back
+- **Movies and Watch Later:** export your data from Letterboxd (Settings, Import & Export, Export Your Data), then use the import in the admin Movies tab. TMDB fills in posters and details. Personal vibes and notes are re-entered.
+- **Blog:** rewrite or paste the posts in `/blog/admin` and re-upload the photos. The Everest day texts survive in `public/flythrough/ebc.html`.
+- **Art and shop:** upload the original artwork again and re-create the products and prices. Check your bank or UPI history for any real orders you need to follow up.
+- **Been there, lists, series:** re-enter (it goes quickly).
+
+## 7. Protect it
+- Turn on **two-factor authentication** on your Supabase account (Account, Security) and keep the organisation to yourself.
+- Do not delete or "tidy" projects in the dashboard without checking the project's reference (`SUPABASE_URL`) first.
+- **Back up regularly:** `node scripts/backup-db.mjs ~/Backups/portfolio` saves every table and every photo. Run it weekly and after big edits, and keep a copy off this machine (iCloud Drive or an external drive). The files are private; never commit them.
+- Free projects pause after a week of no activity; keep it active, or upgrade if the site is important.

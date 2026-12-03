@@ -57,7 +57,7 @@ The real values live in `.env.local` (git-ignored) and in the Vercel project set
 
 ### Database
 
-All SQL is run by hand in the **Supabase SQL editor**. [`supabase/migrations.sql`](supabase/migrations.sql) holds the incremental blocks (lists, series progress, art, places, visits, rate limits, blog accent). The original base tables (`logs`, `watchlist`, `blog_posts`, the `shop_*` tables) were created earlier in the Supabase dashboard and **there is no full schema file**; see the gap listed in [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md). The app is written to keep working before a new SQL block has been run.
+The whole database is created by one file, [`supabase/full-schema.sql`](supabase/full-schema.sql), run in the **Supabase SQL editor** on an empty project. Step by step: [`docs/NEW-DATABASE.md`](docs/NEW-DATABASE.md). Every table has row-level security on and **no policies**, so the public key can read and write nothing; the app uses the service-role key on the server. (`supabase-schema.sql` and `supabase/migrations.sql` are the older incremental files, kept as history.) `node scripts/backup-db.mjs` saves all data and photos to your computer.
 
 ## Scripts
 
@@ -84,5 +84,6 @@ docs/superpowers/     design specs and implementation plans written for earlier 
 
 - [`AGENTS.md`](AGENTS.md): rules and gotchas for anyone (human or AI) changing the code
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): data model, auth, patterns, and a section per module
+- [`docs/NEW-DATABASE.md`](docs/NEW-DATABASE.md): how to create a new database from scratch
 - [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md): current status, open items and the backlog
 - [`docs/superpowers/`](docs/superpowers/): the original specs and plans (shop, hero redesign, Been there)

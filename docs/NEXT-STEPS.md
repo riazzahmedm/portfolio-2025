@@ -1,8 +1,16 @@
 # Status and next steps
 
-A handover for whoever (human or AI) works on this next. Written 2026-11-30. Everything described as done is on `main` and deployed to https://riazz.vercel.app. Read [`AGENTS.md`](../AGENTS.md) before changing anything, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how things work.
+A handover for whoever (human or AI) works on this next. Written 2026-11-30, updated 2026-12-03. The code described as done is on `main`; see the incident below for what the live site can currently do. Read [`AGENTS.md`](../AGENTS.md) before changing anything, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how things work.
 
-## Where things stand
+## INCIDENT (2026-12-03): the database was deleted, and the live site has no data
+
+- **What happened.** The Supabase project **"Portfolio"** (ref `lbdclifolhxmvlzctltd`, created about 25 May 2026) lived in the **Doozylabs** organisation, which has two Owners. It was **deleted by the other Owner between about 30 Nov and 2 Dec 2026**. Evidence: its address stopped resolving; no pause or deletion email arrived (only a security notice on 1 Dec and a sign-in email on 25 Nov); the organisation's usage page still shows traffic and storage this billing cycle from a project that is no longer listed, and the day-by-day traffic chart stops after 30 Nov. Supabase treats deletion as permanent. A support request to restore it was recommended; the outcome is unknown.
+- **What was lost.** Everything in that project: the movie log and Watch Later, lists, series progress, blog posts, art entries, shop products and orders, Been there places and visits, the customer accounts, and all uploaded images (blog, shop, place photos). **No copy was found** on the owner's machine, in the Internet Archive, in the live site's caches, or in earlier session logs. What survives: the schema (this repo), the Everest day texts (`public/flythrough/ebc.html`), and anything the owner can re-export (Letterboxd for movies, original art and photos).
+- **State now.** Every data route on the live site returns 500 and pages show empty states. The code is fine; there is just no database.
+- **Recovery plan.** Create a new project in the **Riaz** organisation (the owner is its only member) and follow [`NEW-DATABASE.md`](NEW-DATABASE.md): run `supabase/full-schema.sql`, set the email templates, put the three Supabase variables in `.env.local` and Vercel, redeploy, then re-import and re-enter content. The new setup is **secure by default** (RLS on, no policies, the server uses the service-role key; the old database had "Anon write" policies and tables with RLS off, which Supabase flagged as critical). `node scripts/backup-db.mjs` saves all data and photos; run it regularly.
+- **Lessons.** Two Owners on one organisation, no two-factor authentication, no backups, and no copy of the data outside Supabase. Keep the project in an organisation only the owner belongs to, turn on 2FA, and back up weekly.
+
+## Where things stand (the code)
 
 | Module | State |
 |---|---|
@@ -20,7 +28,8 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 
 ## Needs the owner (an agent cannot do these alone)
 
-1. **Confirm the `rate_limits` SQL has been run in Supabase** (the last block of `supabase/migrations.sql`). Until it is, login and OTP limits only work per server instance. The Been there SQL has been run (visits load).
+0. **Create the new database and bring the content back** (see the incident above and [`NEW-DATABASE.md`](NEW-DATABASE.md)). Nothing else on this list matters until the site has a database.
+1. ~~Confirm the `rate_limits` SQL was run~~ Moot: `full-schema.sql` creates `rate_limits` along with everything else.
 2. **Test a real customer checkout and a cancel** on the live shop (place an order, submit a UTR, then cancel one) and confirm stock and coupon uses are released.
 3. **Test logging a cafe or restaurant visit with a photo** on the live site, from a phone (uploads, the `place-photos` bucket, the timeline thumbnail).
 4. **A movie log's "favourite person" was lost on one title ("Scene") and needs restoring**; the owner has to say who it should be. (Detail was discussed in an earlier session; ask them.)
@@ -34,7 +43,8 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 - **No `error.tsx`, `loading.tsx` or `global-error.tsx` anywhere.** A database outage shows Next's default error page.
 - **No CI.** There is no `.github/workflows`. Type check, lint, tests and build run only by hand.
 - **Thin tests.** Four files, all pure helpers (`places-core`, `pick`, `fetch-all`, `cover-accent`). The shop (pricing, coupons, stock) and the API routes have none.
-- **No full database schema.** `supabase/migrations.sql` only has the blocks added over time; the base tables (`logs`, `watchlist`, `blog_posts`, `shop_*`) were created in the Supabase dashboard. Export the schema (`pg_dump --schema-only` or the dashboard) into the repo.
+- ~~No full database schema~~ **Fixed:** `supabase/full-schema.sql` creates every table (21), the three photo buckets, and locks them all. It was tested on a clean Postgres, twice (it is safe to re-run). It also adds columns that only ever existed in the old dashboard (`shop_products.sort_order`, `image_fit`, `image_position`, `shop_bundle_deals.category_id`, the `watchlist` table). Keep it in step with the code when you add columns.
+- **Automatic backups.** `scripts/backup-db.mjs` exists and is untested against a live project (the first run will be on the new database). Make it automatic (a weekly scheduled job on the owner's Mac, or a private GitHub Action) once the new database is in place.
 - **Sitemap** lists the static pages, case studies and posts but not place or movie detail pages. There is no RSS feed and no web manifest.
 - **Unused dependency?** `heic-convert` is declared but nothing in `app/` or `lib/` imports it (not checked in `components/`). Confirm before removing.
 - **Very large files:** `app/movies/wrapped/page.tsx` (~1700 lines), `components/movies/AdminForm.tsx` (~1200), `app/movies/page.tsx` (~1000). Split them when touching them.

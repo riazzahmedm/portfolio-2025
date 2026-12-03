@@ -17,8 +17,8 @@ public/flythrough/ebc.html  ── a standalone three.js page, served through a 
 ```
 
 - **All Supabase access is server-side.** There are no `NEXT_PUBLIC_` keys. The browser only talks to this app's own `/api/*` routes.
-- **Two kinds of Supabase client** (`lib/supabase.ts`, `lib/places.server.ts`, a few others): the shared anon client never holds a login (so one visitor's session can never leak to another on a warm instance); writes use a service-role client created with `SUPABASE_SERVICE_ROLE_KEY`.
-- **Reads are public, writes are admin-only.** Row-level security allows `select` for everyone on the public tables; there are no insert/update policies, so only the service role can write. `rate_limits` has RLS on and no policies at all (service role only).
+- **Row-level security is ON for every table with NO policies** (`supabase/full-schema.sql`), so the public (anon) key can read and write nothing, even if it leaks. The shared client in `lib/supabase.ts` therefore uses the **service-role key** (server only, never imported by a client component). The anon key is used only by `createAuthClient()` for customer sign-in, which goes through Supabase Auth and never touches the tables.
+- **Who may do what is decided in the API routes**, not in the database: every write route calls `isAdmin()` first, and public reads add their own filters (for example published posts only). Never add a `using (true)` policy: the previous database had "Anon write" policies and tables with RLS off, which Supabase flagged as critical.
 - Lists over 1000 rows are read in pages with `lib/fetch-all.ts` (PostgREST caps a response at 1000).
 
 ## Auth
@@ -39,7 +39,7 @@ public/flythrough/ebc.html  ── a standalone three.js page, served through a 
 
 ## Data model
 
-All tables live in the one Supabase project. [`supabase/migrations.sql`](../supabase/migrations.sql) has the blocks added over time (idempotent: `create table if not exists`, `add column if not exists`). **The original base tables are not in that file** (see the gap in NEXT-STEPS); their columns below come from the code.
+All tables live in the one Supabase project. [`supabase/full-schema.sql`](../supabase/full-schema.sql) creates everything in one go and can be re-run safely (`if not exists`). It replaces the older `supabase-schema.sql` and `supabase/migrations.sql`, which are history. When you add a column, add it to `full-schema.sql` too (as `alter table ... add column if not exists`), so a fresh database always matches the code.
 
 | Module | Tables | Notes |
 |---|---|---|

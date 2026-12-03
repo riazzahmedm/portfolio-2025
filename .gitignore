@@ -43,3 +43,6 @@ next-env.d.ts
 
 # brainstorming mockups
 .superpowers/
+
+# database backups hold private data (this repo is public): never commit them
+/backups/
