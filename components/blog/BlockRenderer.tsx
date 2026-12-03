@@ -41,7 +41,8 @@ function ImageBlock({ url, alt, caption }: { url: string; alt?: string; caption?
   return (
     <figure className="fn-fig">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={alt ?? caption ?? ''} loading="lazy" decoding="async" />
+      <img src={url} alt={alt ?? caption ?? ''} loading="lazy" decoding="async"
+        onError={e => { (e.currentTarget.closest('figure') as HTMLElement | null)?.style.setProperty('display', 'none') }} />   {/* a photo that cannot load leaves no broken icon behind */}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )
