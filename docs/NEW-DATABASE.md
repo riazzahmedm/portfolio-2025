@@ -12,12 +12,14 @@ Use this when the database is lost or you need a fresh one. The old project (`lb
 2. Paste the whole of [`supabase/full-schema.sql`](../supabase/full-schema.sql) and press **Run**. It says "Success".
 3. Paste the check query from the bottom of that file and run it. **Every row must show `rls_on = true` and `policies = 0`.** That means the public key can read and write nothing.
 
-## 3. Make the customer sign-in emails carry a code
-The shop signs customers in with a **typed code** from an email, but Supabase's default emails contain only a link.
-1. **Authentication, Emails (Templates)**. Open **Confirm signup** and **Magic Link**.
-2. In both, make the body contain the code, for example: `Your sign-in code is <strong>{{ .Token }}</strong>. It expires in an hour.` Save each.
-3. **Authentication, URL Configuration**: set **Site URL** to `https://riazz.vercel.app`.
-4. Optional but recommended: **Authentication, Emails, SMTP Settings** and connect your own mail provider. Supabase's built-in sender allows only a few emails an hour, which is too few for a shop.
+## 3. Site URL now; customer sign-in emails later
+1. **Authentication, URL Configuration**: set **Site URL** to `https://riazz.vercel.app` (you can also add `http://localhost:3000/**` and `http://localhost:3100/**` under Redirect URLs for local testing).
+2. **The shop's customer sign-in is NOT ready after this step, and that is expected.** The shop signs customers in with a typed code from an email, but Supabase's built-in email sender (a) cannot edit the email text, so the message contains only a link and no code, and (b) is meant for testing and only reliably delivers to members of your own organisation. Everything else on the site (movies, places, blog, art, admin) does not use email and works without this.
+3. **When you want real customers to check out**, do this (not needed to get the site back):
+   - **Authentication, Emails, SMTP Settings**: connect your own mail sender. The simplest is a Gmail account with an **app password** (host `smtp.gmail.com`, port 465; needs 2-step verification on that Google account; about 500 emails a day). For a branded sender, use a service such as Resend or Brevo with your own domain.
+   - Then **Authentication, Emails (Templates)**: open **Confirm signup** and **Magic Link** and put the code in the body, for example `Your sign-in code is <strong>{{ .Token }}</strong>`.
+   - Test with a real customer email address before announcing the shop.
+   - Note: the old project's emails (for example the sign-in email of 25 November 2026) were the plain link version, so customer sign-in may never have worked for real customers there either. Test checkout end to end.
 
 ## 4. Point the app at it
 1. **Project Settings, API**: copy the **Project URL**, the **anon** key and the **service_role** key.
@@ -26,7 +28,7 @@ The shop signs customers in with a **typed code** from an email, but Supabase's 
 4. The service_role key is a master key. It lives only in `.env.local` and Vercel. It never goes into the browser, the repo or a screenshot.
 
 ## 5. Check it
-Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. The shop sign-in should email a code.
+Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. (Customer sign-in needs the email setup in section 3 and is tested separately.)
 
 ## 6. Bring the content back
 - **Movies and Watch Later:** export your data from Letterboxd (Settings, Import & Export, Export Your Data), then use the import in the admin Movies tab. TMDB fills in posters and details. Personal vibes and notes are re-entered.

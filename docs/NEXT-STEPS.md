@@ -28,6 +28,7 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 
 ## Needs the owner (an agent cannot do these alone)
 
+0a. **Shop customer sign-in needs email set up** (custom SMTP and a code in the template; see [`NEW-DATABASE.md`](NEW-DATABASE.md) section 3). Supabase's built-in sender cannot edit the message or reliably reach customers, and the old project's emails were the plain link version, so sign-in may never have worked for real customers. Test a full checkout before taking orders.
 0. **Create the new database and bring the content back** (see the incident above and [`NEW-DATABASE.md`](NEW-DATABASE.md)). Nothing else on this list matters until the site has a database.
 1. ~~Confirm the `rate_limits` SQL was run~~ Moot: `full-schema.sql` creates `rate_limits` along with everything else.
 2. **Test a real customer checkout and a cancel** on the live shop (place an order, submit a UTR, then cancel one) and confirm stock and coupon uses are released.
