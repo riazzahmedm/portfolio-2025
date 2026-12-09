@@ -1,0 +1,58 @@
+# Every Sunday night: export the whole database and all uploaded photos, encrypt them, and store them in a private
+# Cloudflare R2 bucket (the last 12 weeks are kept). If anything fails, GitHub emails the repo owner.
+# Needs these repository secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+# R2_SECRET_ACCESS_KEY, R2_BUCKET, BACKUP_PASSPHRASE. Setup and restore steps: docs/BACKUPS.md
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: '30 20 * * 0'   # Sunday 20:30 UTC (02:00 Monday in India)
+  workflow_dispatch:         # "Run workflow" button, for a test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Export database and photos
+        run: node scripts/backup-db.mjs "$RUNNER_TEMP/export"
+      - name: Pack and encrypt
+        run: |
+          set -euo pipefail
+          day=$(date -u +%F)
+          tar -czf "$RUNNER_TEMP/backup.tgz" -C "$RUNNER_TEMP/export/backups" "$day"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE \
+            -in "$RUNNER_TEMP/backup.tgz" -out "$RUNNER_TEMP/portfolio-$day.tgz.enc"
+          echo "BACKUP_FILE=$RUNNER_TEMP/portfolio-$day.tgz.enc" >> "$GITHUB_ENV"
+      - name: Upload to Cloudflare R2
+        run: |
+          set -euo pipefail
+          aws s3 cp "$BACKUP_FILE" "s3://$R2_BUCKET/weekly/" --endpoint-url "$R2_ENDPOINT"
+      - name: Keep the last 12 weeks
+        run: |
+          set -euo pipefail
+          aws s3 ls "s3://$R2_BUCKET/weekly/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | grep '^portfolio-.*\.tgz\.enc$' | sort | head -n -12 | while read -r key; do
+            aws s3 rm "s3://$R2_BUCKET/weekly/$key" --endpoint-url "$R2_ENDPOINT"
+          done

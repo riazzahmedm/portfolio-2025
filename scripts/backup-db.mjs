@@ -8,16 +8,18 @@ import { resolve, join, dirname } from 'path'
 import { homedir } from 'os'
 import { createClient } from '@supabase/supabase-js'
 
+// Keys come from .env.local on your computer, or straight from the environment (the weekly GitHub Actions job)
 const envPath = resolve(process.cwd(), '.env.local')
-if (!existsSync(envPath)) { console.error('.env.local not found. Run this from the project folder.'); process.exit(1) }
-for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-  const t = line.trim(); if (!t || t.startsWith('#')) continue
-  const eq = t.indexOf('='); if (eq === -1) continue
-  const k = t.slice(0, eq).trim(), v = t.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
-  if (!(k in process.env)) process.env[k] = v
+if (existsSync(envPath)) {
+  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
+    const t = line.trim(); if (!t || t.startsWith('#')) continue
+    const eq = t.indexOf('='); if (eq === -1) continue
+    const k = t.slice(0, eq).trim(), v = t.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
+    if (!(k in process.env)) process.env[k] = v
+  }
 }
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) { console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env.local'); process.exit(1) }
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) { console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env.local or the environment'); process.exit(1) }
 
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
 
