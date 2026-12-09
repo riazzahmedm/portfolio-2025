@@ -2,7 +2,7 @@
 
 The data lives only in the Supabase project, so it is copied out every week. Two copies exist:
 
-1. **Cloud (the one that matters):** `.github/workflows/weekly-backup.yml` runs every Sunday night on GitHub's servers, exports every table and every uploaded photo with `scripts/backup-db.mjs`, encrypts the result and stores it in a private **Cloudflare R2** bucket under `weekly/`. The last 12 weeks are kept (about 40 MB each). A failed run emails the repository owner.
+1. **Cloud (the one that matters):** `.github/workflows/weekly-backup.yml` runs every Sunday night on GitHub's servers, exports every table and every uploaded photo with `scripts/backup-db.mjs`, encrypts the result and stores it in a private **Cloudflare R2** bucket under `weekly/`. Only the latest 2 backups are kept (about 40 MB each); older ones are deleted after each upload. A failed run emails the repository owner.
 2. **The Mac (a convenience):** a launchd job (`~/Library/LaunchAgents/com.riaz.portfolio-backup.plist`) saves an unencrypted copy to `~/Backups/portfolio/` every Monday 10:00.
 
 ## One-time setup of the cloud copy

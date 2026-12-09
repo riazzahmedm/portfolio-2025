@@ -1,5 +1,5 @@
 # Every Sunday night: export the whole database and all uploaded photos, encrypt them, and store them in a private
-# Cloudflare R2 bucket (the last 12 weeks are kept). If anything fails, GitHub emails the repo owner.
+# Cloudflare R2 bucket (only the latest 2 backups are kept). If anything fails, GitHub emails the repo owner.
 # Needs these repository secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
 # R2_SECRET_ACCESS_KEY, R2_BUCKET, BACKUP_PASSPHRASE. Setup and restore steps: docs/BACKUPS.md
 name: Weekly backup
@@ -50,9 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           aws s3 cp "$BACKUP_FILE" "s3://$R2_BUCKET/weekly/" --endpoint-url "$R2_ENDPOINT"
-      - name: Keep the last 12 weeks
+      - name: Keep only the latest 2 backups
         run: |
           set -euo pipefail
-          aws s3 ls "s3://$R2_BUCKET/weekly/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | grep '^portfolio-.*\.tgz\.enc$' | sort | head -n -12 | while read -r key; do
+          aws s3 ls "s3://$R2_BUCKET/weekly/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | grep '^portfolio-.*\.tgz\.enc$' | sort | head -n -2 | while read -r key; do
             aws s3 rm "s3://$R2_BUCKET/weekly/$key" --endpoint-url "$R2_ENDPOINT"
           done
