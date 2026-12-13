@@ -14,8 +14,21 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
 // last and send their token with every later query. Anything that signs a customer in uses `createAuthClient()` instead.
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } } as const
 
+// A connection to Supabase that stalls would otherwise hang a request for minutes (one call took 113 s). Give every call
+// 8 seconds, and retry a read once; writes are never retried, so nothing can be saved twice.
+const timedFetch: typeof fetch = async (input, init) => {
+  const readOnly = !init?.method || init.method === 'GET' || init.method === 'HEAD'
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000) })
+    } catch (err) {
+      if (!readOnly || attempt >= 1) throw err
+    }
+  }
+}
+
 /** The data client: service role, server only. */
-export const supabase = createClient(url, serviceKey, noSession)
+export const supabase = createClient(url, serviceKey, { ...noSession, global: { fetch: timedFetch } })
 
 /** A throwaway client for one customer sign-in, verify or refresh call. It uses the anon key, because it only talks to Supabase Auth, never to the tables. */
 export const createAuthClient = () => createClient(url, anonKey, noSession)
