@@ -43,7 +43,9 @@ Layout: header ("dump of my bag —" in handwriting, "What are you here for?"), 
 - Tablet (560-899 px): 6-column grid; sticky note and ticket share a row.
 - Desktop (>=900 px): title column sticks on the left with the line "Six places on one desk. Pick something up.", objects spread on the right.
 
-Type: Caveat Brush (titles), Caveat (handwriting notes), Playfair Display italic (sentences, already loaded), Space Mono (receipt and ticket small print, already loaded). Background: warm near-black with fine paper grain (`#17110e`), text `#f2e9d8`.
+Type: Caveat Brush (titles), Caveat (handwriting notes), Playfair Display italic (sentences, already loaded), Space Mono (receipt and ticket small print, already loaded). Background (changed after the backgrounds mockup, Riaz's pick): a green cutting mat, `#2e5b45` with a ruler grid (bold line every 100 px, fine every 20 px) and a soft light from above; header text `#eaf5ec`, handwriting accent `#ffe08a`, sub-line `#bfdcc6`. The earlier dark paper (`#17110e`) is dropped for the hub only.
+
+Cursor (site-wide, desktop mouse only, off on Blog, Movies and Admin as before): a small hand-drawn arrow (26x30 px, cream fill, dark outline) replaces the white dot and violet blob. It follows the pointer exactly, leans in over links and buttons, and dips while pressed.
 
 ## Decisions made without asking (calls to check)
 - Real data where it is cheap: film count from the `logs` table and the latest blog post's cover and title; if the database is slow or fails the hub still renders: the ticket drops the number and the polaroid shows a drawn mountain. Revalidate hourly.
