@@ -33,7 +33,7 @@ Mapping of destination to object:
 |---|---|---|
 | Portfolio `/` | Sticky note ("Hi, I'm Riaz. I build apps & I make things.") | slaps down; corner peels on hover |
 | Movies `/movies` | Cinema ticket with red "SEEN" stub (real film count) | count rolls up; stub lifts |
-| Blog `/blog` | Polaroid (latest post cover and title) | photo "develops"; sways on hover |
+| Blog `/blog` | Polaroid (newest story's cover and title; links to the blog index, with "Blog:" read out to screen readers) | photo "develops"; sways on hover |
 | Shop `/shop` | Receipt "THE SHOP" | prints line by line; curls on hover |
 | Art `/art` | Round sticker with the RIAZ stamp | shine sweeps across |
 | Been there `/places` | Passport page with a "BEEN THERE" stamp | stamp thuds down |
@@ -47,6 +47,7 @@ Type: Caveat Brush (titles), Caveat (handwriting notes), Playfair Display italic
 
 ## Decisions made without asking (calls to check)
 - Real data where it is cheap: film count from the `logs` table and the latest blog post's cover and title; if the database is slow or fails the hub still renders: the ticket drops the number and the polaroid shows a drawn mountain. Revalidate hourly.
+- The ticket subtitle reads "every film, and how it felt" (the stub already shows the count). Breakpoints (reviewer-tested): tablet layout from 700 px, desktop layout from 1180 px.
 - Receipt lines are static text for now (no prices, to avoid inventing any).
 - The hub remains a server component; animation is CSS plus a tiny client component using scroll position (an IntersectionObserver version failed to trigger the receipt in testing).
 - `Been there` stays the label (matches the route and nav).

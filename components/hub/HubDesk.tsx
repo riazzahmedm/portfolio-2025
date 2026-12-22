@@ -8,6 +8,7 @@ import './hub.css'
 // Seconds between one object landing and the next, in DOM order: sticky, ticket, polaroid, receipt, sticker, passport
 const DELAYS = [0, 0.15, 0.3, 0.45, 0.6, 0.75]
 const COUNT_MS = 1600
+const SETTLE_MS = 2200   // longer than the slowest entrance (the receipt prints for 1.5 s)
 
 /**
  * The hub's six handmade objects. The server draws every object fully visible; once this mounts (and only if the visitor has
@@ -59,6 +60,8 @@ export default function HubDesk({ data, children }: { data: HubData; children?: 
           timers.push(window.setTimeout(() => {
             el.classList.add('in')
             if (el.classList.contains('hubx-ticket')) rollCount()
+            // Once the entrance is over, remove its animation so moving the pointer off (or tabbing past) cannot replay it
+            timers.push(window.setTimeout(() => el.classList.add('done'), SETTLE_MS))
           }, DELAYS[i] * 1000))
         }
       })
@@ -93,21 +96,23 @@ export default function HubDesk({ data, children }: { data: HubData; children?: 
           </Link>
 
           <Link href="/movies" className="hubx-obj hubx-ticket hubx-span2">
-            <div className="hubx-ticket-main">
-              <b>WATCHLOG · ADMIT ONE</b>
-              <h3>Movies</h3>
-              <p>every film, and how it felt</p>
+            <div className="hubx-ticket-body">
+              <div className="hubx-ticket-main">
+                <b>WATCHLOG · ADMIT ONE</b>
+                <h3>Movies</h3>
+                <p>every film, and how it felt</p>
+              </div>
+              <div className="hubx-stub"><div><strong ref={countRef}>{films ?? '♥'}</strong>SEEN</div></div>
             </div>
-            <div className="hubx-stub"><div><strong ref={countRef}>{films ?? '♥'}</strong>SEEN</div></div>
           </Link>
 
-          <Link href={post ? `/blog/${post.slug}` : '/blog'} className="hubx-obj hubx-polaroid">
+          <Link href="/blog" className="hubx-obj hubx-polaroid">
             <div className="hubx-photo">
               {cover
                 ? <Image src={cover} alt="" fill sizes="(min-width: 900px) 220px, 45vw" onError={() => setCoverBroken(true)} />
                 : <div className="hubx-mtn" />}
             </div>
-            <p>{post ? post.title : 'Field notes'}</p>
+            <p><span className="hubx-sr">Blog: </span>{post ? post.title : 'Field notes'}</p>
           </Link>
 
           <Link href="/shop" className="hubx-obj hubx-receipt">

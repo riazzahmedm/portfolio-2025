@@ -25,3 +25,17 @@ export function countAt(to: number, progress: number): number {
   const k = Math.min(1, Math.max(0, progress))
   return Math.round(to * (1 - Math.pow(1 - k, 3)))
 }
+
+/**
+ * Waits for `promise` at most `ms` milliseconds. A slow or failed lookup becomes null, so a stalled database can never hold
+ * the hub (or a production build, which gives a page 60 seconds) hostage.
+ */
+export function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), ms)
+    promise.then(
+      value => { clearTimeout(timer); resolve(value) },
+      () => { clearTimeout(timer); resolve(null) },
+    )
+  })
+}

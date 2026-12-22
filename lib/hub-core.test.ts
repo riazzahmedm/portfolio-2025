@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeHubData, countAt } from './hub-core.ts'
+import { normalizeHubData, countAt, withDeadline } from './hub-core.ts'
 
 const post = { slug: 'everest', title: 'Cold Nights, Thin Air', cover_image: 'https://x.supabase.co/a.jpg' }
 
@@ -37,4 +37,17 @@ test('countAt runs from 0 to exactly the total and clamps outside 0..1', () => {
 test('countAt eases out: halfway is already past half the total and still below it', () => {
   const half = countAt(811, 0.5)
   assert.ok(half > 405 && half < 811, `got ${half}`)
+})
+
+test('withDeadline returns the value when the promise settles in time', async () => {
+  assert.equal(await withDeadline(Promise.resolve(7), 200), 7)
+})
+
+test('withDeadline gives up with null when the promise is too slow', async () => {
+  const slow = new Promise<number>(resolve => setTimeout(() => resolve(1), 300))
+  assert.equal(await withDeadline(slow, 20), null)
+})
+
+test('withDeadline turns a rejection into null instead of throwing', async () => {
+  assert.equal(await withDeadline(Promise.reject(new Error('db down')), 200), null)
 })

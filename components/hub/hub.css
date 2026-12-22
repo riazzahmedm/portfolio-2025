@@ -27,14 +27,14 @@
 .hubx-desk { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em 1em; margin-top: 1.4em; }
 .hubx-span2 { grid-column: span 2; }
 
-@container (min-width: 560px) {
+@container (min-width: 700px) {
   .hubx { --u: 1.08; padding: 2.6em 2em 1.8em; }
   .hubx-desk { grid-template-columns: repeat(6, 1fr); gap: 1.8em 1.3em; }
   .hubx-sticky, .hubx-ticket { grid-column: span 3; }
   .hubx-polaroid, .hubx-receipt, .hubx-sticker { grid-column: span 2; }
   .hubx-passport { grid-column: 2 / span 4; }
 }
-@container (min-width: 900px) {
+@container (min-width: 1180px) {
   .hubx { --u: 1.2; display: grid; grid-template-columns: 19em 1fr; gap: 2.6em; padding: 3.2em 3em 2em; align-items: start; }
   .hubx-head { position: sticky; top: 2em; }
   .hubx-title { font-size: 3.5em; }
@@ -64,12 +64,15 @@
 .hubx-sticky { background: #f2dc6b; padding: 1.1em 1.1em 1.5em; transform: rotate(-1.6deg); font: 700 1.6em/1.1 var(--ff-hand), cursive; transition: opacity 0.4s ease, transform 0.3s; }
 .hubx-sticky small { display: block; font: 700 0.72em var(--ff-hand), cursive; color: #7a5a12; margin-top: 0.5em; }
 .hubx-sticky::after { content: ''; position: absolute; right: 0; bottom: 0; width: 1.7em; height: 1.7em; background: linear-gradient(135deg, transparent 50%, #d3b94d 50%); transition: width 0.3s, height 0.3s; }
-.hubx-sticky.in { animation: hubx-slap 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+.hubx-sticky.in:not(.done) { animation: hubx-slap 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
 @keyframes hubx-slap { from { transform: rotate(-5deg) scale(1.12) translateY(-14px); } }
 
 /* cinema ticket (Movies) */
 .hubx-ticket {
-  display: flex; background: #ead9b3; height: 6.8em; transform: rotate(1.1deg);
+  transform: rotate(1.1deg);
+}
+.hubx-ticket-body {
+  display: flex; background: #ead9b3; min-height: 6.8em;
   -webkit-mask: radial-gradient(circle 0.6em at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 0.6em at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 0.6em at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 0.6em at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
 }
@@ -90,6 +93,8 @@
 .hubx-polaroid p { font: 700 1.35em/1.05 var(--ff-hand), cursive; margin: 0.5em 0 0; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hubx[data-ready='true'] .hubx-polaroid:not(.in) .hubx-photo { filter: brightness(1.9) saturate(0) blur(3px); transition: none; }
 
+.hubx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* receipt (Shop) */
 .hubx-receipt { background: #f6f4ee; padding: 0.85em 0.85em 1.4em; font: 0.72em/1.6 var(--ff-mono), monospace; transform: rotate(1.8deg); transform-origin: 50% 0; }
 .hubx-receipt h3 { font: 700 1.1em var(--ff-mono), monospace; letter-spacing: 0.14em; text-align: center; border-bottom: 1px dashed #26201a; padding-bottom: 0.4em; margin: 0 0 0.4em; }
@@ -97,7 +102,7 @@
 .hubx-thanks { text-align: center; font: 700 1.9em var(--ff-hand), cursive; margin-top: 0.2em; }
 .hubx-receipt::after { content: ''; position: absolute; left: 0; right: 0; bottom: -0.8em; height: 0.9em; background: linear-gradient(135deg, #f6f4ee 25%, transparent 25%) -6px 0, linear-gradient(225deg, #f6f4ee 25%, transparent 25%) -6px 0; background-size: 12px 12px; }
 .hubx[data-ready='true'] .hubx-receipt:not(.in) { clip-path: inset(0 0 100% 0); }
-.hubx-receipt.in { animation: hubx-print 1.5s steps(16) backwards; }
+.hubx-receipt.in:not(.done) { animation: hubx-print 1.5s steps(16) backwards; }
 @keyframes hubx-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -1.2em 0); } }
 
 /* sticker (Art) */
@@ -106,7 +111,7 @@
 .hubx-disc div { position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ffb199, #b8a0ff 55%, #4a3b8c); display: grid; place-items: center; }
 .hubx-disc img { width: 3.7em; height: auto; position: relative; }
 .hubx-disc div::after { content: ''; position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%); transform: translateX(-120%); }
-.hubx-sticker.in .hubx-disc div::after { animation: hubx-shine 1.1s 0.3s ease-out; }
+.hubx-sticker.in:not(.done) .hubx-disc div::after { animation: hubx-shine 1.1s 0.3s ease-out; }
 .hubx-sticker > span { font: 400 1.75em/1 var(--ff-hand-bold), cursive; color: #f2e9d8; transform: rotate(-8deg); }
 @keyframes hubx-shine { to { transform: translateX(120%); } }
 @keyframes hubx-shine2 { to { transform: translateX(120%); } }
@@ -115,9 +120,9 @@
 .hubx-passport { background: #efe3c8; padding: 0.95em 0.95em 1.1em; min-height: 7.4em; transform: rotate(-1.4deg); background-image: repeating-linear-gradient(transparent 0 1.55em, rgba(38, 32, 26, 0.09) 1.55em 1.6em); }
 .hubx-passport h3 { font: 400 2em/1 var(--ff-hand-bold), cursive; margin: 0; position: relative; z-index: 1; }
 .hubx-passport p { font: 700 1.1em var(--ff-hand), cursive; color: #5b4a35; margin: 0; position: relative; z-index: 1; max-width: 5.8em; }
-@container (min-width: 560px) { .hubx-passport p { max-width: none; } }
+@container (min-width: 700px) { .hubx-passport p { max-width: none; } }
 .hubx-stamp { position: absolute; right: 0.4em; bottom: 0.3em; width: 5.6em; height: 5.6em; transform: rotate(-14deg); color: #2a4a8c; opacity: 0.82; }
-.hubx-passport.in .hubx-stamp { animation: hubx-thud 0.7s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.hubx-passport.in:not(.done) .hubx-stamp { animation: hubx-thud 0.7s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 @keyframes hubx-thud { 0% { opacity: 0; transform: rotate(-30deg) scale(2.3); } 55% { opacity: 0.9; transform: rotate(-12deg) scale(0.93); } 75% { transform: rotate(-14deg) scale(1.04); } }
 @keyframes hubx-thud2 { 0% { opacity: 0; transform: rotate(-30deg) scale(2.3); } 55% { opacity: 0.9; transform: rotate(-12deg) scale(0.93); } 75% { transform: rotate(-14deg) scale(1.04); } }
 
