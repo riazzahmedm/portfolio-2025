@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne } from 'next/font/google'
+import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne, Caveat, Caveat_Brush } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/lib/theme'
 import CustomCursor from '@/components/ui/CustomCursor'
@@ -47,6 +47,21 @@ const spaceMono = Space_Mono({
   display: 'swap',
 })
 
+// Handwriting for the hub's handmade objects (notes, receipt scrawl) and a marker face for their titles
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['500', '700'],
+  variable: '--ff-hand',
+  display: 'swap',
+})
+
+const caveatBrush = Caveat_Brush({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-hand-bold',
+  display: 'swap',
+})
+
 const TITLE = `${SITE_NAME} — Senior Software Engineer`
 
 // The browser bar and the installed app's status bar take the site's near-black
@@ -84,7 +99,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${oswald.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${playfair.variable} ${syne.variable}`}>
+    <html lang="en" className={`${oswald.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${playfair.variable} ${syne.variable} ${caveat.variable} ${caveatBrush.variable}`}>
       <body style={{ background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
         <ThemeProvider>
           <CustomCursor />

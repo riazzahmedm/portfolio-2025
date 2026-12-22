@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Been there — the world (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Space+Mono:wght@400;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>
+  :root { --bg:#050505; --fg:#f2f2f2; --dim:rgba(255,255,255,.55); --line:rgba(255,255,255,.14); --lime:#82ff1f; --lav:#b8a0ff; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; background:var(--bg); color:var(--fg); font-family:'Space Mono',monospace; overflow:hidden; }
+  #map { position:fixed; inset:0; }
+  .maplibregl-ctrl-attrib { background:rgba(0,0,0,.5)!important; color:#999!important; font-size:10px; }
+  .maplibregl-ctrl-attrib a { color:#bbb!important; }
+  .maplibregl-popup-content { background:#111; color:var(--fg); border:1px solid var(--line); padding:6px 10px; font:12px 'Space Mono',monospace; border-radius:8px; }
+  .maplibregl-popup-tip { display:none; }
+
+  /* top-left title + counters */
+  .hud { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; pointer-events:none; z-index:5; }
+  .hud > * { pointer-events:auto; }
+  .title h1 { font:600 clamp(26px,5vw,40px)/1 'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.02em; }
+  .title p { font:italic 15px 'Playfair Display',serif; color:var(--dim); margin-top:4px; }
+  .counts { display:flex; gap:18px; margin-top:12px; }
+  .counts div { display:flex; flex-direction:column; }
+  .counts b { font:600 28px/1 'Oswald',sans-serif; }
+  .counts span { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin-top:3px; }
+  .counts .v b { color:var(--lime); } .counts .w b { color:var(--lav); }
+  .chips { display:flex; gap:6px; background:rgba(10,10,10,.7); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:999px; padding:4px; }
+  .chip { border:0; background:none; color:var(--dim); font:700 11px 'Space Mono',monospace; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:999px; cursor:pointer; }
+  .chip.on { background:#fff; color:#000; }
+
+  /* bottom controls */
+  .dock { position:fixed; left:16px; bottom:22px; display:flex; gap:8px; flex-wrap:wrap; z-index:5; }
+  .btn { border:1px solid var(--line); background:rgba(10,10,10,.75); backdrop-filter:blur(8px); color:var(--fg); font:700 11px 'Space Mono',monospace; letter-spacing:.1em; text-transform:uppercase; padding:11px 16px; border-radius:999px; cursor:pointer; }
+  .btn:hover { border-color:#fff; }
+  .btn.pri { background:var(--lav); color:#000; border-color:var(--lav); }
+  .btn.on { background:var(--lime); color:#000; border-color:var(--lime); }
+
+  /* place card */
+  .card { position:fixed; right:16px; bottom:22px; width:min(360px,calc(100% - 32px)); background:rgba(12,12,12,.88); backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:18px; padding:20px; z-index:6; transform:translateY(24px); opacity:0; pointer-events:none; transition:.28s cubic-bezier(.2,.8,.2,1); }
+  .card.show { transform:none; opacity:1; pointer-events:auto; }
+  .tag { display:inline-block; font:700 10px 'Space Mono',monospace; letter-spacing:.14em; text-transform:uppercase; padding:4px 10px; border-radius:999px; border:1px solid currentColor; }
+  .tag.visited { color:var(--lime); } .tag.wish { color:var(--lav); }
+  .card h2 { font:600 30px/1.05 'Oswald',sans-serif; text-transform:uppercase; margin:12px 0 2px; }
+  .card .country { font-size:12px; color:var(--dim); letter-spacing:.08em; }
+  .card .note { font:italic 15px/1.45 'Playfair Display',serif; color:#ddd; margin:12px 0 4px; }
+  .card .when { font-size:11px; color:var(--dim); letter-spacing:.08em; margin-top:8px; }
+  .card .row { display:flex; gap:8px; margin-top:16px; }
+  .x { position:absolute; top:12px; right:14px; border:0; background:none; color:var(--dim); font-size:20px; cursor:pointer; }
+  .field { width:100%; background:#000; border:1px solid var(--line); color:var(--fg); border-radius:10px; padding:12px; font:14px 'Space Mono',monospace; margin-top:10px; }
+  .seg { display:flex; gap:6px; margin-top:12px; } .seg .btn { flex:1; text-align:center; }
+
+  /* replay hud */
+  .replay { position:fixed; left:50%; top:46%; transform:translate(-50%,-50%); text-align:center; z-index:4; pointer-events:none; opacity:0; transition:opacity .4s; }
+  .replay.show { opacity:1; }
+  .replay .yr { font:600 clamp(64px,16vw,150px)/1 'Oswald',sans-serif; color:rgba(255,255,255,.1); letter-spacing:.02em; }
+  .replay .nm { font:italic 22px 'Playfair Display',serif; margin-top:-6px; }
+  .replay .ct { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); margin-top:8px; }
+
+  /* the stamp */
+  .stampwrap { position:fixed; inset:0; display:grid; place-items:center; z-index:9; pointer-events:none; }
+  .stamp { width:min(280px,64vw); opacity:0; transform:rotate(-14deg) scale(2.6); color:var(--lime); filter:drop-shadow(0 0 24px rgba(130,255,31,.45)); }
+  .stamp.go { animation:thud .95s cubic-bezier(.2,.9,.3,1) forwards; }
+  @keyframes thud { 0%{opacity:0;transform:rotate(-14deg) scale(2.6)} 38%{opacity:1;transform:rotate(-14deg) scale(.94)} 46%{transform:rotate(-14deg) scale(1.03)} 56%{transform:rotate(-14deg) scale(1)} 82%{opacity:1} 100%{opacity:0;transform:rotate(-14deg) scale(1)} }
+  body.shake #map { animation:shake .22s 0.36s; }
+  @keyframes shake { 0%,100%{transform:none} 25%{transform:translate(-4px,3px)} 50%{transform:translate(4px,-3px)} 75%{transform:translate(-2px,-2px)} }
+
+  .toast { position:fixed; top:50%; left:50%; transform:translate(-50%,120px); background:#fff; color:#000; font:700 12px 'Space Mono',monospace; padding:10px 16px; border-radius:999px; z-index:10; opacity:0; transition:.3s; letter-spacing:.06em; }
+  .toast.show { opacity:1; transform:translate(-50%,170px); }
+  .note-banner { position:fixed; top:0; left:50%; transform:translateX(-50%); background:#1a1a1a; color:#aaa; font-size:10px; letter-spacing:.1em; padding:3px 12px; border-radius:0 0 8px 8px; z-index:20; }
+  @media (max-width:640px){ .hud{flex-direction:column} .card{left:16px;right:16px;width:auto} .dock{bottom:auto;top:50%;left:auto;right:16px;flex-direction:column} }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="note-banner">MOCKUP — sample places, nothing is saved</div>
+
+<div class="hud">
+  <div class="title">
+    <h1>Been there</h1>
+    <p>the whole world, one pin at a time</p>
+    <div class="counts">
+      <div class="v"><b id="cV">0</b><span>Visited</span></div>
+      <div class="w"><b id="cW">0</b><span>Wishlist</span></div>
+      <div><b id="cC">0</b><span>Countries</span></div>
+    </div>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="all">All</button>
+    <button class="chip" data-f="visited">Visited</button>
+    <button class="chip" data-f="wish">Wishlist</button>
+  </div>
+</div>
+
+<div class="dock">
+  <button class="btn pri" id="bReplay">▶ Replay my travels</button>
+  <button class="btn" id="bSurprise">Surprise me</button>
+  <button class="btn" id="bAdd">+ Add a place</button>
+</div>
+
+<div class="replay" id="replay"><div class="yr" id="rYr"></div><div class="nm" id="rNm"></div><div class="ct" id="rCt"></div></div>
+
+<div class="card" id="card"></div>
+
+<div class="stampwrap">
+  <svg class="stamp" id="stamp" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+      <path id="ring" d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/>
+    </defs>
+    <g filter="url(#ink)" fill="none" stroke="currentColor">
+      <circle cx="100" cy="100" r="92" stroke-width="5"/><circle cx="100" cy="100" r="84" stroke-width="1.5"/><circle cx="100" cy="100" r="52" stroke-width="1.5"/>
+      <text font-family="Space Mono" font-weight="700" font-size="13" letter-spacing="3" fill="currentColor" stroke="none"><textPath href="#ring">RIAZ AHMED ✦ BEEN THERE ✦ RIAZ AHMED ✦ BEEN THERE ✦</textPath></text>
+      <text x="100" y="101" text-anchor="middle" font-family="Oswald" font-weight="600" font-size="25" fill="currentColor" stroke="none">VISITED</text>
+      <text id="stampDate" x="100" y="122" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="10" letter-spacing="2" fill="currentColor" stroke="none">15 DEC 2026</text>
+    </g>
+  </svg>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+const TODAY = '2026-12-15'
+const places = [
+  { id:1, name:'Everest Base Camp', country:'Nepal', lat:28.0026, lng:86.8528, status:'visited', date:'2026-10-14', note:'Cold nights, thin air and a rock at 17,600 ft.' },
+  { id:2, name:'Lukla', country:'Nepal', lat:27.6869, lng:86.7314, status:'visited', date:'2026-10-05', note:'Where the trek begins, on the most nervous runway of my life.' },
+  { id:3, name:'Chikmagalur', country:'India', lat:13.3161, lng:75.7720, status:'visited', date:'2026-03-21', note:'Five boys, three bikes and one perfect weekend.' },
+  { id:4, name:'Lonavala', country:'India', lat:18.7546, lng:73.4062, status:'visited', date:'2026-07-11', note:'No sleep on the schedule.' },
+  { id:5, name:'Matheran', country:'India', lat:18.9867, lng:73.2679, status:'visited', date:'2026-07-12', note:'One sprained leg, zero regrets.' },
+  { id:6, name:'Pondicherry', country:'India', lat:11.9416, lng:79.8083, status:'visited', date:'2025-05-03', note:'Cafés and the sea.' },
+  { id:7, name:'Ladakh', country:'India', lat:34.1526, lng:77.5771, status:'wish', note:'Pangong at sunrise.' },
+  { id:8, name:'Kyoto', country:'Japan', lat:35.0116, lng:135.7681, status:'wish', note:'Autumn leaves and quiet temples.' },
+  { id:9, name:'Santorini', country:'Greece', lat:36.3932, lng:25.4615, status:'wish', note:'Blue domes, long dinners.' },
+  { id:10, name:'Reykjavik', country:'Iceland', lat:64.1466, lng:-21.9426, status:'wish', note:'Chase the northern lights.' },
+  { id:11, name:'Machu Picchu', country:'Peru', lat:-13.1631, lng:-72.5450, status:'wish', note:'The other big trek.' },
+  { id:12, name:'Ubud', country:'Indonesia', lat:-8.5069, lng:115.2625, status:'wish', note:'Rice terraces and slow mornings.' },
+]
+let nextId = 100, filter = 'all', cutoff = 9e15, spinning = true, addMode = false, replaying = false, current = null
+const $ = id => document.getElementById(id)
+const t = d => Date.parse(d)
+const fmt = d => new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+const geo = () => ({ type:'FeatureCollection', features: places.map(p => ({ type:'Feature', id:p.id, geometry:{ type:'Point', coordinates:[p.lng,p.lat] }, properties:{ id:p.id, name:p.name, status:p.status, t: p.date ? t(p.date) : 0 } })) })
+
+const map = new maplibregl.Map({
+  container:'map', style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  center:[78,18], zoom:1.7, pitch:0, attributionControl:{ compact:true }, maxPitch:75,
+})
+map.addControl(new maplibregl.NavigationControl({ visualizePitch:true }), 'top-right')
+
+map.on('style.load', () => {
+  try { map.setProjection({ type:'globe' }) } catch (e) {}
+  try { map.setSky({ 'atmosphere-blend': ['interpolate',['linear'],['zoom'],0,1,5,1,7,0] }) } catch (e) {}
+  map.addSource('relief', { type:'raster-dem', tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding:'terrarium', tileSize:256, maxzoom:14 })
+  map.setTerrain({ source:'relief', exaggeration:1.6 })
+  map.addLayer({ id:'shade', type:'hillshade', source:'relief', paint:{ 'hillshade-exaggeration':.55, 'hillshade-shadow-color':'#000', 'hillshade-highlight-color':'#3a3a4a', 'hillshade-accent-color':'#12121a' } })
+  map.addSource('places', { type:'geojson', data:geo() })
+  const vis = () => ['all', ['==',['get','status'],'visited'], ['<=',['get','t'],cutoff]]
+  map.addLayer({ id:'v-glow', type:'circle', source:'places', filter:vis(), paint:{ 'circle-radius':16, 'circle-color':'#82ff1f', 'circle-opacity':.22, 'circle-blur':.9 } })
+  map.addLayer({ id:'v-dot', type:'circle', source:'places', filter:vis(), paint:{ 'circle-radius':5.5, 'circle-color':'#82ff1f', 'circle-stroke-width':2, 'circle-stroke-color':'#050505' } })
+  map.addLayer({ id:'w-ring', type:'circle', source:'places', filter:['==',['get','status'],'wish'], paint:{ 'circle-radius':8, 'circle-color':'rgba(0,0,0,0)', 'circle-stroke-width':1.6, 'circle-stroke-color':'#b8a0ff' } })
+  map.addLayer({ id:'w-core', type:'circle', source:'places', filter:['==',['get','status'],'wish'], paint:{ 'circle-radius':3, 'circle-color':'rgba(184,160,255,.35)', 'circle-stroke-width':1.6, 'circle-stroke-color':'#b8a0ff' } })
+  map.addLayer({ id:'hit', type:'circle', source:'places', paint:{ 'circle-radius':18, 'circle-opacity':0 } })
+  applyFilter(); counts(); pulse()
+})
+
+function applyFilter() {
+  const showV = filter !== 'wish', showW = filter !== 'visited'
+  ;['v-glow','v-dot'].forEach(l => map.setLayoutProperty(l, 'visibility', showV ? 'visible' : 'none'))
+  ;['w-ring','w-core'].forEach(l => map.setLayoutProperty(l, 'visibility', showW ? 'visible' : 'none'))
+  const vf = ['all', ['==',['get','status'],'visited'], ['<=',['get','t'],cutoff]]
+  map.setFilter('v-glow', vf); map.setFilter('v-dot', vf)
+}
+function refresh() { map.getSource('places').setData(geo()); counts() }
+function counts() {
+  const v = places.filter(p => p.status === 'visited')
+  $('cV').textContent = v.length; $('cW').textContent = places.length - v.length
+  $('cC').textContent = new Set(v.map(p => p.country)).size
+}
+function pulse() {
+  const p = (performance.now() % 2400) / 2400
+  if (map.getLayer('w-ring')) { map.setPaintProperty('w-ring','circle-radius', 7 + 12*p); map.setPaintProperty('w-ring','circle-stroke-opacity', 1 - p) }
+  requestAnimationFrame(pulse)
+}
+
+/* slow spin until the first touch */
+setInterval(() => { if (spinning && !replaying && map.getZoom() < 3 && !current) { const c = map.getCenter(); map.jumpTo({ center:[c.lng + .18, c.lat] }) } }, 50)
+;['mousedown','touchstart','wheel'].forEach(e => map.getCanvas().addEventListener(e, () => spinning = false, { passive:true }))
+
+/* hover name */
+const pop = new maplibregl.Popup({ closeButton:false, closeOnClick:false, offset:14 })
+map.on('mousemove', 'hit', e => { map.getCanvas().style.cursor = addMode ? 'crosshair' : 'pointer'; if (addMode || replaying) return; const f = e.features[0]; pop.setLngLat(f.geometry.coordinates).setText(f.properties.name).addTo(map) })
+map.on('mouseleave', 'hit', () => { map.getCanvas().style.cursor = addMode ? 'crosshair' : ''; pop.remove() })
+
+/* card */
+function openCard(id) {
+  const p = places.find(x => x.id === id); if (!p) return
+  current = id; spinning = false; pop.remove()
+  const v = p.status === 'visited'
+  $('card').innerHTML = `<button class="x" id="cx" aria-label="Close">×</button>
+    <span class="tag ${v ? 'visited' : 'wish'}">${v ? 'Visited' : 'Wishlist'}</span>
+    <h2>${p.name}</h2><div class="country">${p.country}</div>
+    ${p.note ? `<p class="note">“${p.note}”</p>` : ''}
+    ${v ? `<div class="when">${fmt(p.date)}</div>` : ''}
+    <div class="row">${v ? `<button class="btn" id="bFly">Fly here again</button>` : `<button class="btn on" id="bMark">Mark as visited</button><button class="btn" id="bFly">Fly here</button>`}</div>`
+  $('card').classList.add('show')
+  $('cx').onclick = closeCard
+  $('bFly').onclick = () => flyTo(p)
+  if ($('bMark')) $('bMark').onclick = () => markVisited(p)
+  flyTo(p)
+}
+function closeCard() { current = null; $('card').classList.remove('show') }
+function flyTo(p, zoom = 8, pitch = 62) { map.flyTo({ center:[p.lng,p.lat], zoom, pitch, bearing: (p.id * 37) % 90 - 45, duration:2600, essential:true }) }
+
+/* the moment: mark visited */
+function markVisited(p) {
+  p.status = 'visited'; p.date = TODAY
+  $('stampDate').textContent = fmt(TODAY).toUpperCase()
+  const s = $('stamp'); s.classList.remove('go'); void s.getBoundingClientRect(); s.classList.add('go')
+  document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake')
+  setTimeout(() => { refresh(); openCard(p.id); toast(`${places.filter(x => x.status==='visited').length} places stamped`) }, 620)
+}
+function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2200) }
+
+/* add a place */
+$('bAdd').onclick = () => { addMode = !addMode; $('bAdd').classList.toggle('on', addMode); $('bAdd').textContent = addMode ? 'Tap the map…' : '+ Add a place'; map.getCanvas().style.cursor = addMode ? 'crosshair' : ''; closeCard() }
+map.on('click', e => {
+  if (replaying) return
+  if (addMode) { openAdd(e.lngLat); return }
+  const f = map.queryRenderedFeatures(e.point, { layers:['hit'] })[0]
+  f ? openCard(f.properties.id) : closeCard()
+})
+function openAdd(ll) {
+  let st = 'wish'
+  $('card').innerHTML = `<button class="x" id="cx">×</button><span class="tag wish">New place</span>
+    <input class="field" id="nm" placeholder="Name of the place" autofocus>
+    <input class="field" id="ct" placeholder="Country">
+    <div class="seg"><button class="btn on" data-s="wish">Wishlist</button><button class="btn" data-s="visited">Visited</button></div>
+    <div class="row"><button class="btn pri" id="sv">Save place</button></div>`
+  $('card').classList.add('show'); $('cx').onclick = () => { closeCard(); stopAdd() }
+  $('card').querySelectorAll('.seg .btn').forEach(b => b.onclick = () => { st = b.dataset.s; $('card').querySelectorAll('.seg .btn').forEach(x => x.classList.toggle('on', x === b)) })
+  $('sv').onclick = () => {
+    const p = { id:nextId++, name:$('nm').value.trim() || 'New place', country:$('ct').value.trim() || '—', lat:ll.lat, lng:ll.lng, status:st, date: st === 'visited' ? TODAY : null, note:'' }
+    places.push(p); stopAdd(); refresh(); st === 'visited' ? markVisited(p) : (openCard(p.id), toast('Added to wishlist'))
+  }
+}
+function stopAdd() { addMode = false; $('bAdd').classList.remove('on'); $('bAdd').textContent = '+ Add a place'; map.getCanvas().style.cursor = '' }
+
+/* filter chips */
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); applyFilter() }
+
+/* surprise me */
+$('bSurprise').onclick = () => { const w = places.filter(p => p.status === 'wish'); if (!w.length) return toast('Nothing left on the wishlist'); stopAdd(); filter = 'all'; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === 'all')); applyFilter(); const p = w[Math.floor(Math.random() * w.length)]; map.flyTo({ center:[p.lng,p.lat], zoom:1.8, pitch:0, duration:1200 }); setTimeout(() => openCard(p.id), 1300) }
+
+/* replay my travels */
+$('bReplay').onclick = async () => {
+  if (replaying) { replaying = false; return }
+  stopAdd(); closeCard(); replaying = true; spinning = false; filter = 'visited'
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === 'visited')); cutoff = -1; applyFilter()
+  const list = places.filter(p => p.status === 'visited').sort((a, b) => t(a.date) - t(b.date))
+  $('bReplay').textContent = '■ Stop'; const wait = ms => new Promise(r => setTimeout(r, ms))
+  let i = 0
+  for (const p of list) {
+    if (!replaying) break
+    i++; cutoff = t(p.date); applyFilter()
+    $('rYr').textContent = new Date(p.date).getFullYear(); $('rNm').textContent = p.name
+    $('rCt').textContent = `${i} of ${list.length} · ${new Date(p.date).toLocaleDateString('en-GB',{month:'long'})}`
+    $('replay').classList.add('show'); map.flyTo({ center:[p.lng,p.lat], zoom:5.2, pitch:45, duration:1800 }); await wait(2300)
+  }
+  $('replay').classList.remove('show'); cutoff = 9e15; filter = 'all'; applyFilter()
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === 'all'))
+  map.flyTo({ center:[78,18], zoom:1.7, pitch:0, bearing:0, duration:2400 }); replaying = false; spinning = true
+  $('bReplay').textContent = '▶ Replay my travels'
+}
+</script>
+</body>
+</html>

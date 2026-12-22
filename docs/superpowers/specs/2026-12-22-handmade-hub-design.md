@@ -1,0 +1,55 @@
+# Handmade hub — design
+
+Status: approved by Riaz on 2026-12-22 (after the interactive mockup, `assets/hub-c-responsive-animated.html`).
+
+## Why
+Riaz felt the site "looks like another AI slop". On review the hub was the most template-like screen: six identical rounded cards, each with a small all-caps label, a ghost number (01-06, though the places are not a sequence) and an arrow button. His answer to "what should visitors feel?" was **handmade and personal**. This change starts with the hub; the rest of the site follows later.
+
+## Goals
+- The hub feels made by one person: each destination is an object from a bag, not a card.
+- Keep what is already his: the dark page, the RIAZ stamp, the real content.
+- Works at phone width first (he uses the app mostly on a phone), then tablet and desktop.
+- One quiet animation per object, played once as it scrolls into view and again on hover or tap.
+
+## Non-goals
+- No change to the other pages in this batch (movies, blog, shop, art, places headers come later).
+- No new routes. No Travel tag yet: that page does not exist; add its tag when `/travel` ships.
+- No new dependency. Fonts come from `next/font/google` (already used).
+
+## Anti-goals
+- Not a skeuomorphic theme park: objects stay flat, with soft shadows and slight tilts.
+- Nothing that hides a link. Every object is a real `<a>` (keyboard focus, visible focus ring).
+- No motion for visitors who ask for reduced motion.
+
+## Approaches considered
+- **A. Paper and ink** (light pinboard): most handmade, but clashes with the dark site and the posters.
+- **B. Sketchbook in the dark**: lowest risk and easy to roll out, but closest to today.
+- **C. Things from my bag** (chosen): each place is an object. Least template-like, most personal. More work and each object must still read as tappable.
+
+## Design (as approved)
+Mapping of destination to object:
+
+| Destination | Object | Animation on scroll-in; replays on hover/tap |
+|---|---|---|
+| Portfolio `/` | Sticky note ("Hi, I'm Riaz. I build apps & I make things.") | slaps down; corner peels on hover |
+| Movies `/movies` | Cinema ticket with red "SEEN" stub (real film count) | count rolls up; stub lifts |
+| Blog `/blog` | Polaroid (latest post cover and title) | photo "develops"; sways on hover |
+| Shop `/shop` | Receipt "THE SHOP" | prints line by line; curls on hover |
+| Art `/art` | Round sticker with the RIAZ stamp | shine sweeps across |
+| Been there `/places` | Passport page with a "BEEN THERE" stamp | stamp thuds down |
+
+Layout: header ("dump of my bag —" in handwriting, "What are you here for?"), then the objects.
+- Mobile (<560 px): 2-column desk; sticky note and ticket full width; polaroid+receipt and sticker+passport in pairs.
+- Tablet (560-899 px): 6-column grid; sticky note and ticket share a row.
+- Desktop (>=900 px): title column sticks on the left with the line "Six places on one desk. Pick something up.", objects spread on the right.
+
+Type: Caveat Brush (titles), Caveat (handwriting notes), Playfair Display italic (sentences, already loaded), Space Mono (receipt and ticket small print, already loaded). Background: warm near-black with fine paper grain (`#17110e`), text `#f2e9d8`.
+
+## Decisions made without asking (calls to check)
+- Real data where it is cheap: film count from the `logs` table and the latest blog post's cover and title; if the database is slow or fails the hub still renders: the ticket drops the number and the polaroid shows a drawn mountain. Revalidate hourly.
+- Receipt lines are static text for now (no prices, to avoid inventing any).
+- The hub remains a server component; animation is CSS plus a tiny client component using scroll position (an IntersectionObserver version failed to trigger the receipt in testing).
+- `Been there` stays the label (matches the route and nav).
+
+## Left to the builder
+Exact spacing values, the focus-ring style, and the fallback look when the latest post has no cover photo (the lost-photo case).
