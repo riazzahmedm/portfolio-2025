@@ -7,7 +7,7 @@ import { hasBackControl, navState, sectionParts } from '@/lib/nav-state'
 
 /**
  * The way back, for pages that have a nav bar. On a section's front page it is "← Hub"; deeper in a section it is an arrow
- * that goes back one step. Pages without a nav bar (Art, a movie, a place) keep the floating button instead.
+ * that goes back one step. Pages without a nav bar (Art, a movie) keep the floating button instead.
  */
 export default function NavBack({ style }: { style?: React.CSSProperties }) {
   const pathname = usePathname()

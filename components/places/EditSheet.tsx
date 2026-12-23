@@ -25,9 +25,9 @@ export default function EditSheet({ label, onClose, children }: { label: string;
   }, [])
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div ref={sheet} tabIndex={-1} onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: '600px', maxHeight: '92dvh', overflowY: 'auto', background: '#0d0d0d', border: '1px solid var(--border-card)', borderRadius: '20px 20px 0 0', padding: '20px 20px 40px', position: 'relative', outline: 'none' }}>
-        <button type="button" onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: '14px', right: '14px', background: 'none', border: 0, color: 'rgba(255,255,255,0.6)', cursor: 'pointer' }}><X size={18} /></button>
+    <div className="dy-sheet" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <div className="dy-sheet-body" ref={sheet} tabIndex={-1} onClick={e => e.stopPropagation()}>
+        <button type="button" className="dy-sheet-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
         {children}
       </div>
     </div>

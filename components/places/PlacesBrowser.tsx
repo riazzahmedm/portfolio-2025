@@ -2,10 +2,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Plus, Check, ExternalLink, Search, X, SlidersHorizontal, Bookmark } from 'lucide-react'
+import { Plus, X, Heart } from 'lucide-react'
 import ScrollNav from '@/components/ui/ScrollNav'
 import ConfirmModal from '@/components/ui/ConfirmModal'
-import { navIcon, navBadge } from '@/components/ui/nav-icon'
 import { PLACE_KINDS, PLACE_VIBES, TIMINGS, THEATRE_KIND, type TimelineEntry, type PlaceRank } from '@/lib/places-core'
 import type { Place } from '@/lib/places'
 import Timeline from './Timeline'
@@ -13,16 +12,14 @@ import PlaceForm from './PlaceForm'
 import TheatreVisitForm from './TheatreVisitForm'
 import EditSheet from './EditSheet'
 import OnThisDay from './OnThisDay'
-import { Thumb, kindLabel } from './shared'
-import { chip } from './form-styles'
+import StampCard from './StampCard'
+import Punches from './Punches'
+import Wishlist from './Wishlist'
+import { kindLabel } from './shared'
 import NavBack from '@/components/ui/NavBack'
-import PageHeader from '@/components/ui/PageHeader'
-import NoisyGradient from '@/components/ui/NoisyGradient'
 
 type Groups = { month: string; label: string; entries: TimelineEntry[] }[]
 const KIND_CHIPS = [...PLACE_KINDS, { key: THEATRE_KIND, label: 'Theatre' }]
-
-const smallChip = (on: boolean): React.CSSProperties => ({ ...chip(on), padding: '5px 12px', fontSize: '12px', flex: 'none' })
 
 export default function PlacesBrowser() {
   const [isAdmin, setIsAdmin] = useState(false)
@@ -45,6 +42,7 @@ export default function PlacesBrowser() {
   const [wish,    setWish]    = useState<Place[]>([])
   const [editing, setEditing] = useState<TimelineEntry | null>(null)
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null)
+  const [version, setVersion] = useState(0)   // bumped after an edit or delete, so the stamp card reloads
 
   useEffect(() => { fetch('/api/auth/admin').then(r => r.json()).then(d => setIsAdmin(!!d.authed)).catch(() => {}) }, [])
   const loadWish = useCallback(() => { fetch('/api/places/wishlist').then(r => (r.ok ? r.json() : [])).then(d => setWish(Array.isArray(d) ? d : [])).catch(() => {}) }, [])
@@ -93,7 +91,7 @@ export default function PlacesBrowser() {
   useEffect(() => { load(null) }, [load])   // eslint-disable-line react-hooks/set-state-in-effect -- loads data from the API; state is only set after the fetch
 
   // After an edit or delete, reload everything that was on screen (up to the API's page cap) so "Load more" pages are not lost
-  const reload = () => { setLoading(true); load(null, Math.min(100, Math.max(40, groups.reduce((n, g) => n + g.entries.length, 0)))) }
+  const reload = () => { setLoading(true); setVersion(v => v + 1); load(null, Math.min(100, Math.max(40, groups.reduce((n, g) => n + g.entries.length, 0)))) }
   const changeFilter = (apply: () => void) => { apply(); setLoading(true) }
   // Search as you type, a moment after you stop
   useEffect(() => {
@@ -115,77 +113,55 @@ export default function PlacesBrowser() {
   const empty = !loading && !failed && (view === 'places' ? ranks.length === 0 : groups.length === 0)
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--text-primary)', position: 'relative', isolation: 'isolate' }}>
-      <NoisyGradient />
+    <div className="diary">
       <ScrollNav>
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
-          <NavBack />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexShrink: 0 }}>
-            <button type="button" title={tab === 'wishlist' ? 'Back to visits' : 'Wishlist'} aria-label={tab === 'wishlist' ? 'Back to visits' : 'Wishlist'} aria-pressed={tab === 'wishlist'}
-              onClick={() => setTab(t => t === 'wishlist' ? 'visited' : 'wishlist')}
-              style={{ ...navIcon, color: tab === 'wishlist' ? '#b8a0ff' : 'var(--text-primary)' }}>
-              <Bookmark size={22} fill={tab === 'wishlist' ? 'currentColor' : 'none'} />
-              {wish.length > 0 && <span style={navBadge}>{wish.length > 99 ? '99+' : wish.length}</span>}
+        <div className="dy-bar">
+          <NavBack style={{ font: '700 22px/1 var(--ff-hand)' }} />
+          <div className="dy-bar-end">
+            <button type="button" className="dy-hand" aria-pressed={tab === 'wishlist'} aria-label={tab === 'wishlist' ? 'Back to visits' : 'Places to try'} onClick={() => setTab(t => t === 'wishlist' ? 'visited' : 'wishlist')}>
+              <Heart size={20} fill={tab === 'wishlist' ? 'currentColor' : 'none'} aria-hidden /> To try{wish.length > 0 ? ` (${wish.length})` : ''}
             </button>
-            {isAdmin && <Link href="/admin?tab=places" title="Log a place" aria-label="Log a place" style={{ ...navIcon, color: '#b8a0ff' }}><Plus size={22} /></Link>}
+            {isAdmin && <Link href="/admin?tab=places" className="dy-hand" title="Log a place" aria-label="Log a place"><Plus size={22} /></Link>}
           </div>
         </div>
       </ScrollNav>
 
-      <main style={{ maxWidth: '720px', margin: '0 auto', padding: '8px 20px 80px' }}>
-        <PageHeader title="Been there" tagline="Cafes, food and outings, in the order they happened." />
-        <div style={{ height: '18px' }} />
+      <main className="dy-wrap">
+        {tab === 'visited' ? <StampCard version={version} /> : (
+          <header>
+            <h1 className="dy-title">To try</h1>
+            <p className="dy-sub">Places I keep meaning to go.</p>
+          </header>
+        )}
 
-        {/* Search + filter button, as on the Watchlog */}
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'stretch', marginBottom: filtersOpen ? '12px' : '20px' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-            <Search size={14} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.28)', pointerEvents: 'none' }} />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder={tab === 'wishlist' ? 'Search the wishlist…' : 'Search places, dishes, films…'} aria-label="Search" style={{
-              width: '100%', padding: '10px 38px', background: 'rgba(255,255,255,0.04)', border: `1px solid ${search ? 'rgba(184,160,255,0.35)' : 'rgba(255,255,255,0.1)'}`,
-              borderRadius: '12px', color: '#fff', fontSize: '14px', fontFamily: 'var(--ff-body)', outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.2s',
-            }} />
-            {search && (
-              <button type="button" onClick={() => setSearch('')} aria-label="Clear search" style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', padding: '4px', display: 'flex' }}><X size={13} /></button>
-            )}
+        <div className="dy-find">
+          <div className="dy-search">
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder={tab === 'wishlist' ? 'search the list' : 'search places, dishes, films'} aria-label="Search" />
+            {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search"><X size={14} /></button>}
           </div>
-          <button type="button" aria-label="Filters" aria-expanded={filtersOpen} aria-controls="places-filter-panel" title="Filters" onClick={() => setFiltersOpen(o => !o)} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '0 16px', borderRadius: '12px', cursor: 'pointer', flexShrink: 0,
-            border: `1px solid ${filtersOpen || activeFilterCount ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.1)'}`,
-            background: filtersOpen || activeFilterCount ? 'rgba(184,160,255,0.12)' : 'rgba(255,255,255,0.04)',
-            color: filtersOpen || activeFilterCount ? '#b8a0ff' : 'rgba(255,255,255,0.5)', transition: 'all 0.18s',
-          }}>
-            <SlidersHorizontal size={15} />
-            {activeFilterCount > 0 && <span style={{ fontSize: '10px', fontFamily: 'var(--ff-mono)', background: 'rgba(184,160,255,0.25)', borderRadius: '100px', padding: '1px 7px', lineHeight: 1.6 }}>{activeFilterCount}</span>}
+          <button type="button" className={`dy-filters-btn${filtersOpen || activeFilterCount ? ' is-on' : ''}`} aria-expanded={filtersOpen} aria-controls="places-filter-panel" onClick={() => setFiltersOpen(o => !o)}>
+            filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
           </button>
         </div>
 
         {filtersOpen && (
-          <div id="places-filter-panel" className="pl-filter-panel" style={{ marginBottom: '20px', padding: '18px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.025)', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <style>{`.pl-filter-panel { animation: pl-panel-in 0.2s ease-out; } @keyframes pl-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .pl-filter-panel { animation: none; } } @media (max-width: 640px) { .pl-filter-panel { padding: 14px !important; } }`}</style>
+          <div id="places-filter-panel" className="dy-chips">
             <FilterGroup label="Kind">
-              {KIND_CHIPS.map(k => <button key={k.key} type="button" aria-pressed={kind === k.key} style={smallChip(kind === k.key)} onClick={() => changeFilter(() => setKind(kind === k.key ? '' : k.key))}>{k.label}</button>)}
+              {KIND_CHIPS.map(k => <button key={k.key} type="button" aria-pressed={kind === k.key} onClick={() => changeFilter(() => setKind(kind === k.key ? '' : k.key))}>{k.label}</button>)}
             </FilterGroup>
             {tab === 'visited' && (
               <>
                 <FilterGroup label="When">
-                  {TIMINGS.map(t => <button key={t.key} type="button" aria-pressed={timing === t.key} style={smallChip(timing === t.key)} onClick={() => changeFilter(() => setTiming(timing === t.key ? '' : t.key))}>{t.label}</button>)}
+                  {TIMINGS.map(t => <button key={t.key} type="button" aria-pressed={timing === t.key} onClick={() => changeFilter(() => setTiming(timing === t.key ? '' : t.key))}>{t.label}</button>)}
                 </FilterGroup>
-                <FilterGroup label="How was it">
-                  {PLACE_VIBES.map(v => <button key={v.key} type="button" aria-pressed={vibe === v.key} style={smallChip(vibe === v.key)} onClick={() => changeFilter(() => setVibe(vibe === v.key ? '' : v.key))}><span aria-hidden>{v.emoji}</span> {v.label}</button>)}
+                <FilterGroup label="How">
+                  {PLACE_VIBES.map(v => <button key={v.key} type="button" aria-pressed={vibe === v.key} onClick={() => changeFilter(() => setVibe(vibe === v.key ? '' : v.key))}>{v.label}</button>)}
                 </FilterGroup>
                 {cities.length > 1 && (
                   <FilterGroup label="City">
-                    {cities.map(c => <button key={c} type="button" aria-pressed={city === c} style={smallChip(city === c)} onClick={() => changeFilter(() => setCity(city === c ? '' : c))}>{c}</button>)}
+                    {cities.map(c => <button key={c} type="button" aria-pressed={city === c} onClick={() => changeFilter(() => setCity(city === c ? '' : c))}>{c}</button>)}
                   </FilterGroup>
                 )}
-                <FilterGroup label="View">
-                  <div style={{ display: 'flex', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', alignSelf: 'flex-start' }}>
-                    {([{ key: 'timeline' as const, label: 'Timeline' }, { key: 'places' as const, label: 'By place' }]).map(v => (
-                      <button key={v.key} type="button" aria-pressed={view === v.key} onClick={() => changeFilter(() => setView(v.key))}
-                        style={{ padding: '8px 16px', cursor: 'pointer', border: 'none', background: view === v.key ? 'rgba(184,160,255,0.12)' : 'transparent', color: view === v.key ? '#b8a0ff' : 'rgba(255,255,255,0.45)', fontSize: '12px', fontFamily: 'var(--ff-body)', transition: 'all 0.18s' }}>{v.label}</button>
-                    ))}
-                  </div>
-                </FilterGroup>
               </>
             )}
           </div>
@@ -194,34 +170,23 @@ export default function PlacesBrowser() {
         {tab === 'visited' ? (
           <>
             {!filtered && view === 'timeline' && <OnThisDay />}
-            {!loading && !failed && total > 0 && <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '4px' }}>{view === 'places' ? `${total} ${total === 1 ? 'place' : 'places'}` : `${total} ${total === 1 ? 'visit' : 'visits'}`}{filtered ? ' found' : ''}</div>}
+            {filtered && !loading && !failed && total > 0 && <p className="dy-count">{total} {view === 'places' ? (total === 1 ? 'place' : 'places') : (total === 1 ? 'visit' : 'visits')} found</p>}
+            <div className="dy-tabs">
+              {([{ key: 'timeline' as const, label: 'By date' }, { key: 'places' as const, label: 'By place' }]).map(v => (
+                <button key={v.key} type="button" aria-pressed={view === v.key} onClick={() => { if (view !== v.key) changeFilter(() => setView(v.key)) }}>{v.label}</button>
+              ))}
+            </div>
             {view === 'places'
-              ? <PlaceRanking ranks={ranks} />
-              : <Timeline groups={groups} isAdmin={isAdmin} onEdit={setEditing} onDelete={setDeleting} />}
+              ? <Punches ranks={ranks} />
+              : <Timeline groups={groups} more={Boolean(next)} isAdmin={isAdmin} onEdit={setEditing} onDelete={setDeleting} />}
 
-            {loading && <p style={{ textAlign: 'center', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '12px', padding: '28px 0' }}>Loading…</p>}
-            {failed && <p style={{ textAlign: 'center', color: '#ff8585', fontFamily: 'var(--ff-mono)', fontSize: '12px', padding: '28px 0' }}>Could not load. <button type="button" onClick={() => { setLoading(true); load(next) }} style={{ ...smallChip(false), marginLeft: '8px' }}>Retry</button></p>}
-            {empty && <p style={{ textAlign: 'center', color: 'var(--text-dim)', fontFamily: 'var(--ff-body)', fontSize: '14px', padding: '36px 0' }}>{kind === THEATRE_KIND && timing ? 'Only theatre visits with a time of day match a timing filter.' : filtered ? 'Nothing matches that search.' : 'Nothing logged yet.'}</p>}
-            {next && !loading && <div style={{ textAlign: 'center', paddingTop: '18px' }}><button type="button" style={chip(false)} onClick={() => { setLoading(true); load(next) }}>Load more</button></div>}
+            {loading && <p className="dy-status">Turning the pages…</p>}
+            {failed && <p className="dy-status" role="alert">Could not load. <button type="button" className="dy-more" onClick={() => { setLoading(true); load(next) }} style={{ marginTop: '10px' }}>Retry</button></p>}
+            {empty && <p className="dy-status">{kind === THEATRE_KIND && timing ? 'Only theatre visits with a time of day match a timing filter.' : filtered ? 'Nothing matches that search.' : 'Nothing logged yet.'}</p>}
+            {next && !loading && <button type="button" className="dy-more" onClick={() => { setLoading(true); load(next) }}>turn the page</button>}
           </>
         ) : (
-          <ul style={{ margin: 0, padding: 0 }}>
-            {shownWish.length > 0 && <li style={{ listStyle: 'none', fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '4px' }}>{shownWish.length} {shownWish.length === 1 ? 'place' : 'places'} saved</li>}
-            {shownWish.length === 0 && <li style={{ listStyle: 'none', textAlign: 'center', color: 'var(--text-dim)', fontFamily: 'var(--ff-body)', fontSize: '14px', padding: '36px 0' }}>{wish.length === 0 ? 'Nothing on the wishlist yet.' : 'Nothing on the wishlist matches.'}</li>}
-            {shownWish.map(p => (
-              <li key={p.id} style={{ listStyle: 'none', display: 'flex', gap: '12px', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border-card)' }}>
-                <Link href={`/places/${p.id}`} style={{ display: 'flex', gap: '12px', alignItems: 'center', minWidth: 0, flex: 1, textDecoration: 'none', color: 'inherit' }}>
-                  <Thumb name={p.name} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: '14px', fontFamily: 'var(--ff-body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
-                    <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10.5px', color: 'var(--text-dim)', marginTop: '2px' }}>{[kindLabel(p.kind), p.area, p.city].filter(Boolean).join(' · ')}</div>
-                  </div>
-                </Link>
-                {p.maps_url && <a href={p.maps_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} in Maps`} style={{ ...navIcon, color: 'var(--text-dim)' }}><ExternalLink size={16} /></a>}
-                {isAdmin && <Link href={`/admin?tab=places&place=${p.id}`} style={{ ...smallChip(true), textDecoration: 'none' }}><Check size={13} /> Visited</Link>}
-              </li>
-            ))}
-          </ul>
+          <Wishlist places={shownWish} empty={wish.length === 0} isAdmin={isAdmin} />
         )}
       </main>
 
@@ -237,40 +202,12 @@ export default function PlacesBrowser() {
   )
 }
 
-/** A labelled group of chips inside the filter panel (same look as the Watchlog's). */
+/** A labelled group of chips inside the filter panel. */
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
-      <div style={{ fontSize: '9px', letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', fontFamily: 'var(--ff-mono)' }}>{label}</div>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>{children}</div>
+    <div role="group" aria-label={label}>
+      <b aria-hidden="true">{label}</b>
+      {children}
     </div>
-  )
-}
-
-/** One row per place, most visited first. */
-function PlaceRanking({ ranks }: { ranks: PlaceRank[] }) {
-  return (
-    <ul style={{ margin: 0, padding: 0 }}>
-      {ranks.map((r, i) => {
-        const vibe = PLACE_VIBES.find(v => v.key === r.usualVibe)
-        return (
-          <li key={r.place.id} style={{ listStyle: 'none', borderBottom: '1px solid var(--border-card)' }}>
-            <Link href={`/places/${r.place.id}`} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '10px 0', textDecoration: 'none', color: 'inherit' }}>
-              <span aria-hidden style={{ width: '22px', flex: 'none', textAlign: 'right', fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'var(--text-dim)' }}>{i + 1}</span>
-              <Thumb src={r.photo} name={r.place.name} />
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontFamily: 'var(--ff-body)', fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.place.name}</div>
-                <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10.5px', color: 'var(--text-dim)', marginTop: '2px', overflowWrap: 'anywhere' }}>{[kindLabel(r.place.kind), r.place.area].filter(Boolean).join(' · ')}</div>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', fontFamily: 'var(--ff-mono)', fontSize: '10.5px', marginTop: '3px' }}>
-                  <span style={{ color: '#cdbcff' }}>{r.visits} {r.visits === 1 ? 'visit' : 'visits'}</span>
-                  {r.avgSpend !== null && <span style={{ color: 'var(--text-primary)' }}>₹{r.avgSpend} avg</span>}
-                  {vibe && <span style={{ color: vibe.color }}>{vibe.emoji} {vibe.label}</span>}
-                </div>
-              </div>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
   )
 }

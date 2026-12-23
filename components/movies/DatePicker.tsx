@@ -139,7 +139,7 @@ export default function DatePicker({
         style={{
           width: '100%', padding: '10px 14px', boxSizing: 'border-box',
           background: 'rgba(255,255,255,0.04)',
-          border: `1px solid ${open ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.1)'}`,
+          border: `1px solid ${open ? 'rgba(var(--pf-rgb, 184,160,255),0.45)' : 'rgba(255,255,255,0.1)'}`,
           borderRadius: '10px',
           color: value ? '#fff' : 'rgba(255,255,255,0.28)',
           fontSize: '14px', fontFamily: 'var(--ff-body)',
@@ -151,7 +151,7 @@ export default function DatePicker({
         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value ? formatDisplay(value) : 'Pick a date'}</span>
         {/* calendar icon */}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-          stroke={open ? '#b8a0ff' : 'rgba(255,255,255,0.28)'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          style={{ stroke: open ? 'var(--pf-accent, #b8a0ff)' : 'rgba(255,255,255,0.28)' }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
           <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
           <line x1="3" y1="10" x2="21" y2="10"/>
@@ -166,8 +166,8 @@ export default function DatePicker({
           left:         '50%',
           transform:    'translateX(-50%)',
           zIndex:       200,
-          background:   '#111111',
-          border:       '1px solid rgba(184,160,255,0.18)',
+          background:   'var(--pf-pop, #111111)',
+          border:       '1px solid rgba(var(--pf-rgb, 184,160,255),0.18)',
           borderRadius: '18px',
           padding:      '20px',
           boxShadow:    '0 28px 72px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.04)',
@@ -185,7 +185,7 @@ export default function DatePicker({
                 cursor: 'pointer', color: 'rgba(255,255,255,0.5)',
                 transition: 'all 0.15s',
               }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(184,160,255,0.4)' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--pf-rgb, 184,160,255),0.4)' }}
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.08)' }}
             >
               <ChevronLeft size={14} />
@@ -208,7 +208,7 @@ export default function DatePicker({
                 cursor: 'pointer', color: 'rgba(255,255,255,0.5)',
                 transition: 'all 0.15s',
               }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(184,160,255,0.4)' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--pf-rgb, 184,160,255),0.4)' }}
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.08)' }}
             >
               <ChevronRight size={14} />
@@ -245,13 +245,13 @@ export default function DatePicker({
                     width: '36px', height: '36px',
                     borderRadius: '10px',
                     border: tod && !sel
-                      ? '1px solid rgba(184,160,255,0.5)'
+                      ? '1px solid rgba(var(--pf-rgb, 184,160,255),0.5)'
                       : '1px solid transparent',
-                    background: sel ? '#b8a0ff' : 'transparent',
+                    background: sel ? 'var(--pf-accent, #b8a0ff)' : 'transparent',
                     color: sel
                       ? '#0a0a0a'
                       : cur
-                        ? tod ? '#b8a0ff' : 'rgba(255,255,255,0.85)'
+                        ? tod ? 'var(--pf-accent, #b8a0ff)' : 'rgba(255,255,255,0.85)'
                         : 'rgba(255,255,255,0.15)',
                     fontSize: '13px',
                     fontFamily: 'var(--ff-body)',
@@ -263,7 +263,7 @@ export default function DatePicker({
                   onMouseEnter={e => {
                     if (!sel) {
                       const el = e.currentTarget as HTMLButtonElement
-                      el.style.background = 'rgba(184,160,255,0.14)'
+                      el.style.background = 'rgba(var(--pf-rgb, 184,160,255),0.14)'
                       el.style.color      = '#fff'
                     }
                   }}
@@ -272,7 +272,7 @@ export default function DatePicker({
                       const el = e.currentTarget as HTMLButtonElement
                       el.style.background = 'transparent'
                       el.style.color      = cur
-                        ? tod ? '#b8a0ff' : 'rgba(255,255,255,0.85)'
+                        ? tod ? 'var(--pf-accent, #b8a0ff)' : 'rgba(255,255,255,0.85)'
                         : 'rgba(255,255,255,0.15)'
                     }
                   }}
@@ -306,7 +306,7 @@ export default function DatePicker({
               onClick={() => { onChange(toISO(today)); setOpen(false) }}
               style={{
                 background: 'none', border: 'none', cursor: 'pointer',
-                color: '#b8a0ff', fontSize: '11px',
+                color: 'var(--pf-accent, #b8a0ff)', fontSize: '11px',
                 fontFamily: 'var(--ff-mono)', letterSpacing: '0.12em',
                 textTransform: 'uppercase', transition: 'opacity 0.15s',
               }}

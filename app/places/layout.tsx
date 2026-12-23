@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import './places.css'
 
 export const metadata: Metadata = {
   title: 'Been there — Riaz Ahmed',
