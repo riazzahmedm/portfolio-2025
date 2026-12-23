@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  timingForHour, sanitizeVisit, mergeTimeline, pageAfter, groupByMonth, placeStats, theatreStats, canWishlist, visitsNotReady, matchesQuery, rankPlaces, onThisDay,
-  type TimelineEntry,
+  timingForHour, sanitizeVisit, mergeTimeline, pageAfter, groupByMonth, placeStats, theatreStats, canWishlist, visitsNotReady, matchesQuery, rankPlaces, onThisDay, headerStamps, punches,
+  type TimelineEntry, type PlaceRank,
 } from './places-core.ts'
 
 const place = { id: 'p1', kind: 'cafe', name: 'Roast Lab', city: 'Hyderabad', area: null }
@@ -159,17 +159,41 @@ test('rankPlaces ranks by visits, then by the most recent visit, and summarises 
   const a = { ...place, id: 'a', name: 'Alpha' }, b = { ...place, id: 'b', name: 'Beta' }, c = { ...place, id: 'c', name: 'Gamma' }
   const ranks = rankPlaces([
     entry('1', '2026-01-01', { place: a, spend: 100, vibe: 'loved' }), entry('2', '2026-03-01', { place: a, spend: 300, vibe: 'loved' }),
-    entry('3', '2026-02-01', { place: b }), entry('4', '2026-04-01', { place: c, photos: ['http://x/p.jpg'] }),
+    entry('3', '2026-02-01', { place: b }), entry('4', '2026-04-01', { place: c }),
   ])
   assert.deepEqual(ranks.map(r => [r.place.name, r.visits]), [['Alpha', 2], ['Gamma', 1], ['Beta', 1]])
   assert.equal(ranks[0].avgSpend, 200)
   assert.equal(ranks[0].usualVibe, 'loved')
   assert.equal(ranks[0].lastDate, '2026-03-01')
-  assert.equal(ranks[1].photo, 'http://x/p.jpg')
 })
 
 test('onThisDay finds earlier years on the same day, newest year first, and never this year', () => {
   const rows = [entry('1', '2025-11-17'), entry('2', '2024-11-17'), entry('3', '2026-11-17'), entry('4', '2025-11-18')]
   assert.deepEqual(onThisDay(rows, '11-17', 2026).map(r => [r.id, r.yearsAgo]), [['1', 1], ['2', 2]])
   assert.deepEqual(onThisDay(rows, '01-01', 2026), [])
+})
+
+// ── Diary header and punch cards ─────────────────────────────────────────────
+
+const rankOf = (id: string, lastDate: string): PlaceRank => ({
+  place: { id, kind: 'cafe', name: id, city: null, area: null }, visits: 1, lastDate, avgSpend: null, usualVibe: null,
+})
+
+test('header stamps run from the oldest latest-visit to the newest', () => {
+  const { stamps, more } = headerStamps([rankOf('b', '2026-05-01'), rankOf('c', '2026-12-01'), rankOf('a', '2023-01-01')], 17)
+  assert.deepEqual(stamps.map(p => p.id), ['a', 'b', 'c'])
+  assert.equal(more, 0)
+})
+
+test('header stamps keep only the most recently visited places and count the rest', () => {
+  const { stamps, more } = headerStamps([rankOf('old', '2022-01-01'), rankOf('new', '2026-01-01'), rankOf('mid', '2024-01-01')], 2)
+  assert.deepEqual(stamps.map(p => p.id), ['mid', 'new'])
+  assert.equal(more, 1)
+})
+
+test('a punch card holds ten, grows in tens and stops at thirty', () => {
+  assert.deepEqual(punches(1),  { filled: 1,  empty: 9 })
+  assert.deepEqual(punches(10), { filled: 10, empty: 0 })
+  assert.deepEqual(punches(12), { filled: 12, empty: 8 })
+  assert.deepEqual(punches(80), { filled: 30, empty: 0 })
 })

@@ -2,9 +2,9 @@ import type { CSSProperties } from 'react'
 
 export const chip = (on: boolean): CSSProperties => ({
   display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '100px', cursor: 'pointer',
-  border: `1px solid ${on ? 'rgba(184,160,255,0.5)' : 'rgba(255,255,255,0.08)'}`,
-  background: on ? 'rgba(184,160,255,0.14)' : 'rgba(255,255,255,0.02)',
-  color: on ? '#cdbcff' : 'rgba(255,255,255,0.5)', fontSize: '13px', fontFamily: 'var(--ff-body)', transition: 'all 0.18s', whiteSpace: 'nowrap',
+  border: `1px solid ${on ? 'rgba(var(--pf-rgb, 184,160,255),0.5)' : 'rgba(255,255,255,0.08)'}`,
+  background: on ? 'rgba(var(--pf-rgb, 184,160,255),0.14)' : 'rgba(255,255,255,0.02)',
+  color: on ? 'var(--pf-soft, #cdbcff)' : 'rgba(255,255,255,0.5)', fontSize: '13px', fontFamily: 'var(--ff-body)', transition: 'all 0.18s', whiteSpace: 'nowrap',
 })
 
 export const field: CSSProperties = {

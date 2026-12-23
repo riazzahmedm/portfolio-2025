@@ -46,7 +46,7 @@ export default function TheatreVisitForm({ entry, onSaved }: { entry: TimelineEn
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
         <div style={{ fontFamily: 'var(--ff-body)', fontWeight: 600, fontSize: '16px' }}>{movie.title}</div>
-        <Link href={`/movies/${movie.id}`} style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: '#b8a0ff', textDecoration: 'none' }}>Open the movie to change its rating or review</Link>
+        <Link href={`/movies/${movie.id}`} style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'var(--pf-accent, #b8a0ff)', textDecoration: 'none' }}>Open the movie to change its rating or review</Link>
       </div>
       <TheatreFields value={theatre} onChange={setTheatre} />
       {error && <div role="alert" style={{ color: '#ff8585', fontSize: '13px', fontFamily: 'var(--ff-mono)' }}>{error}</div>}

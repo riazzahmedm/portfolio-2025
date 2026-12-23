@@ -181,7 +181,7 @@ export function theatreStats(logs: { screen_format: string | null; theatre_vibe:
 // ── By place, and on this day ────────────────────────────────────────────────
 
 export interface PlaceRank {
-  place: TimelineEntry['place']; visits: number; lastDate: string; avgSpend: number | null; usualVibe: PlaceVibeKey | null; photo: string | null
+  place: TimelineEntry['place']; visits: number; lastDate: string; avgSpend: number | null; usualVibe: PlaceVibeKey | null
 }
 
 /** One row per place, most visited first; places with equally many visits go by who was visited most recently. */
@@ -193,10 +193,22 @@ export function rankPlaces(entries: TimelineEntry[]): PlaceRank[] {
     const stats = placeStats(list)
     return {
       place: newest[0].place, visits: stats.visits, lastDate: newest[0].date, avgSpend: stats.avgSpend, usualVibe: stats.usualVibe,
-      photo: newest.find(e => e.photos.length > 0)?.photos[0] ?? newest.find(e => e.movie?.posterUrl)?.movie?.posterUrl ?? null,
     }
   })
   return ranks.sort((a, b) => b.visits - a.visits || b.lastDate.localeCompare(a.lastDate) || a.place.name.localeCompare(b.place.name))
+}
+
+/** The diary header inks one stamp per place: the `max` most recently visited, oldest first, and how many were left out. */
+export function headerStamps(ranks: PlaceRank[], max: number): { stamps: PlaceRank['place'][]; more: number } {
+  const newest = [...ranks].sort((a, b) => b.lastDate.localeCompare(a.lastDate))
+  return { stamps: newest.slice(0, max).reverse().map(r => r.place), more: Math.max(0, ranks.length - max) }
+}
+
+/** A punch card: one dot per visit, in cards of ten, never more than thirty dots. */
+export function punches(visits: number): { filled: number; empty: number } {
+  const size = Math.min(30, Math.max(10, Math.ceil(visits / 10) * 10))
+  const filled = Math.min(visits, size)
+  return { filled, empty: size - filled }
 }
 
 /** Visits made on `monthDay` (MM-DD) in an earlier year than `thisYear`, the most recent year first. */

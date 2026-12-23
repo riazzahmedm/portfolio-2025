@@ -178,8 +178,8 @@ export default function PlaceForm({ initial, onSaved }: { initial?: { entry?: Ti
       <div style={section}>
         <div style={label}>Place</div>
         {place ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 13px', borderRadius: '10px', border: '1px solid rgba(184,160,255,0.4)', background: 'rgba(184,160,255,0.1)' }}>
-            <MapPin size={15} color="#cdbcff" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 13px', borderRadius: '10px', border: '1px solid rgba(var(--pf-rgb, 184,160,255),0.4)', background: 'rgba(var(--pf-rgb, 184,160,255),0.1)' }}>
+            <MapPin size={15} style={{ color: 'var(--pf-soft, #cdbcff)' }} />
             <div style={{ flex: 1, minWidth: 0, fontSize: '14px', color: '#fff' }}>{place.name}{place.area ? ` · ${place.area}` : ''}</div>
             {!editing && (
               <button type="button" aria-label="Choose a different place" onClick={() => { setPlace(null); setHasVisits(false) }} style={{ background: 'none', border: 0, color: 'rgba(255,255,255,0.55)', cursor: 'pointer', display: 'flex', padding: '4px' }}><X size={16} /></button>
@@ -195,7 +195,7 @@ export default function PlaceForm({ initial, onSaved }: { initial?: { entry?: Ti
             )}
             {typed && !exact && (
               <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#cdbcff', fontFamily: 'var(--ff-mono)' }}><Plus size={13} /> New place: &ldquo;{typed}&rdquo; will be saved</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--pf-soft, #cdbcff)', fontFamily: 'var(--ff-mono)' }}><Plus size={13} /> New place: &ldquo;{typed}&rdquo; will be saved</div>
                 <input value={area} onChange={e => setArea(e.target.value)} placeholder="Area, e.g. Jubilee Hills (optional)" maxLength={60} style={field} aria-label="Area" />
                 <input value={mapsUrl} onChange={e => setMapsUrl(e.target.value)} placeholder="Paste a Google Maps link (optional)" maxLength={500} inputMode="url" style={field} aria-label="Map link" />
               </div>

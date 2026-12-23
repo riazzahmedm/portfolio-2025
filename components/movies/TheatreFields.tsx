@@ -4,6 +4,7 @@ import { MapPin, Plus, X } from 'lucide-react'
 import { CITIES, SCREEN_FORMATS } from '@/lib/places'
 import { PLACE_VIBES, TIMINGS, timingForHour } from '@/lib/places-core'
 import type { Place, PlaceLite } from '@/lib/places'
+import { chip, field, label } from '@/components/places/form-styles'
 
 /** What the log form keeps while you fill in a theatre visit. A theatre is either an already-saved place or a new one to create on save. */
 export interface TheatreState {
@@ -24,18 +25,6 @@ export const blankTheatre = (): TheatreState => ({ city: '', query: '', place: n
 export function theatreFromLog(log: { place?: PlaceLite | null; screen_format?: string | null; theatre_vibe?: string | null; theatre_timing?: string | null }): TheatreState {
   return { city: log.place?.city ?? '', query: '', place: log.place ?? null, area: '', format: log.screen_format ?? '', vibe: log.theatre_vibe ?? '', timing: log.theatre_timing ?? '' }
 }
-
-const chip = (on: boolean): React.CSSProperties => ({
-  display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '100px', cursor: 'pointer',
-  border: `1px solid ${on ? 'rgba(184,160,255,0.5)' : 'rgba(255,255,255,0.08)'}`,
-  background: on ? 'rgba(184,160,255,0.14)' : 'rgba(255,255,255,0.02)',
-  color: on ? '#cdbcff' : 'rgba(255,255,255,0.5)', fontSize: '13px', fontFamily: 'var(--ff-body)', transition: 'all 0.18s', whiteSpace: 'nowrap',
-})
-const field: React.CSSProperties = {
-  width: '100%', padding: '10px 13px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px',
-  color: '#fff', fontSize: '14px', fontFamily: 'var(--ff-body)', outline: 'none', boxSizing: 'border-box',
-}
-const label: React.CSSProperties = { fontSize: '10px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', fontFamily: 'var(--ff-mono)', marginBottom: '8px' }
 
 /** City, theatre name (picked from the ones you have saved, or a new one) and screen format, for a film seen in a theatre. */
 export default function TheatreFields({ value, onChange }: { value: TheatreState; onChange: (next: TheatreState) => void }) {
@@ -78,7 +67,7 @@ export default function TheatreFields({ value, onChange }: { value: TheatreState
   const suggestions = saved.slice(0, 8)
 
   return (
-    <div style={{ marginTop: '16px', padding: '16px', borderRadius: '14px', border: '1px solid rgba(184,160,255,0.18)', background: 'rgba(184,160,255,0.04)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ marginTop: '16px', padding: '16px', borderRadius: '14px', border: '1px solid rgba(var(--pf-rgb, 184,160,255),0.18)', background: 'rgba(var(--pf-rgb, 184,160,255),0.04)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
       {/* City */}
       <div>
@@ -98,8 +87,8 @@ export default function TheatreFields({ value, onChange }: { value: TheatreState
       <div>
         <div style={label}>Theatre</div>
         {value.place ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 13px', borderRadius: '10px', border: '1px solid rgba(184,160,255,0.4)', background: 'rgba(184,160,255,0.1)' }}>
-            <MapPin size={15} color="#cdbcff" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 13px', borderRadius: '10px', border: '1px solid rgba(var(--pf-rgb, 184,160,255),0.4)', background: 'rgba(var(--pf-rgb, 184,160,255),0.1)' }}>
+            <MapPin size={15} style={{ color: 'var(--pf-soft, #cdbcff)' }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '14px', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value.place.name}</div>
               {(value.place.area || value.place.city) && (
@@ -126,7 +115,7 @@ export default function TheatreFields({ value, onChange }: { value: TheatreState
 
             {typed && !exact && (
               <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#cdbcff', fontFamily: 'var(--ff-mono)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--pf-soft, #cdbcff)', fontFamily: 'var(--ff-mono)' }}>
                   <Plus size={13} /> New theatre: &ldquo;{typed}&rdquo; will be saved{value.city.trim() ? ` in ${value.city.trim()}` : ''}
                 </div>
                 <input value={value.area} onChange={e => set({ area: e.target.value })} placeholder="Area, e.g. Kukatpally (optional)" maxLength={60} style={field} aria-label="Area" />

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne, Caveat, Caveat_Brush, Limelight } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/lib/theme'
-import CustomCursor from '@/components/ui/CustomCursor'
 import PullToRefresh from '@/components/ui/PullToRefresh'
 import HubBadge from '@/components/ui/HubBadge'
 import HoverGuard from '@/components/ui/HoverGuard'
@@ -111,7 +110,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${oswald.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${playfair.variable} ${syne.variable} ${caveat.variable} ${caveatBrush.variable} ${limelight.variable}`}>
       <body style={{ background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
         <ThemeProvider>
-          <CustomCursor />
           <PullToRefresh />
           <HoverGuard />
           {children}
