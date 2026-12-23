@@ -17,19 +17,17 @@ A handover for whoever (human or AI) works on this next. Written 2026-11-30, upd
 |---|---|
 | Portfolio and case studies | Done. The loader is back to its original ~2.1 s intro (a quick change to 0.6 s was reverted at the owner's request); it plays on every visit |
 | Shop | Working: cart, manual-UPI checkout, orders, coupons, bundles, stock reservation with a sweep, customer sign-in. **Not tested end to end after the latest audit changes** (see "Needs the owner") |
-| Movies | Working: log, Watch Later, lists, series tracker, Wrapped, TMDB, Letterboxd import. New: **share cards** (see below) |
+| Movies | Working: log, Watch Later, lists, series tracker, Wrapped, TMDB, Letterboxd restore script (`scripts/restore-letterboxd.mjs`). New: **share cards** (see below) |
 | Been there | Working and recently expanded: place page with edit and delete of visits, a header like the Watchlog's, one search bar with a Filters panel (Kind, When, How was it, City, View), the wishlist as a bookmark in the nav bar, a **By place** ranking, an **On this day** strip, a noisy gradient background |
-| Blog | Working, with an optional per-post colour and an interactive flythrough card on the Everest Base Camp post |
+| Blog | Working, with a trail map card on the Everest Base Camp post |
 | Art | Working |
-| Everest flythrough | Working: Lukla town walk, a plane that lands on scroll, the trek with day cards, a 360-degree orbit of Everest and end credits about Base Camp, in the portfolio's fonts and the post's colour |
+| Everest trail map | A hand-drawn map that draws itself on scroll, with a stamp, note and photo for each trek day |
 | Installable app (PWA) | Added: install from the hub (Chrome/Edge prompt, an Add to Home Screen hint on iPhone), an offline page, app icons and shortcuts. **Not yet tried on a real phone** (see "Needs the owner") |
 | Share cards | Watch Later "I'm super hyped" card and a **Poster** card for watched titles (headline and colours follow the vibe), plus the older Classic story card |
 
 Earlier work, for context: a security and quality audit (merged) upgraded Next.js, added shared rate limiting, and tightened several routes; the colour theme, share-copies-link and Hub back button changes for the blog are in.
 
 ## Needs the owner (an agent cannot do these alone)
-
-- **Run once in Supabase → SQL Editor** (for "what stood out" on a movie log): `alter table public.logs add column if not exists standouts text[] default '{}';`
 
 0a. **Shop customer sign-in needs email set up** (custom SMTP and a code in the template; see [`NEW-DATABASE.md`](NEW-DATABASE.md) section 3). Supabase's built-in sender cannot edit the message or reliably reach customers, and the old project's emails were the plain link version, so sign-in may never have worked for real customers. Test a full checkout before taking orders.
 0. **Create the new database and bring the content back** (see the incident above and [`NEW-DATABASE.md`](NEW-DATABASE.md)). Nothing else on this list matters until the site has a database.
@@ -53,7 +51,7 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 - **Unused dependency?** `heic-convert` is declared but nothing in `app/` or `lib/` imports it (not checked in `components/`). Confirm before removing.
 - **Very large files:** `app/movies/wrapped/page.tsx` (~1700 lines), `components/movies/AdminForm.tsx` (~1200), `app/movies/page.tsx` (~1000). Split them when touching them.
 - **Lint baseline:** about 70 warnings, no errors.
-- **Flythrough rough edges:** the sand trail looks slightly ragged in the middle distance where it meets the Lukla lane; a dark, smooth hillside slab sits beyond the Kani gate; trees are placed at random (a `Math.random()` per load); it has only been tested for speed on one phone-width browser.
+- **Trail map:** two days have no photo (Namche, Nangkartshang), and it counts trek days (Oct 2 is Day 1) while the story counts from Sept 30.
 - **Share cards:** the Boring face's mouth reads as a small frown; fonts are fetched from Google when a card renders, so a font outage degrades the type.
 
 ## Backlog (roughly in the order worth doing)
@@ -73,7 +71,7 @@ Earlier work, for context: a security and quality audit (merged) upgraded Next.j
 **Modules**
 9. Been there: spend and habits, a yearly Wrapped, a dish book (all must-order dishes in one list), a richer wishlist (who recommended it, a note, a priority), a calendar view, a share card for a visit. A map view needs coordinates, which are not stored.
 10. Share cards for blog posts; a smaller file size (see above).
-11. Flythrough: more terrain detail one place at a time (Namche's terraces, the suspension bridges, forests, glacier and moraine near Base Camp), audio, and generalising it so more treks can be added.
+11. Trail map: let other treks use it (route, stops and peaks are already plain data).
 
 ## Conventions worth knowing before you start
 

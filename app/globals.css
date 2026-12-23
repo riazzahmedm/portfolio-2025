@@ -38,7 +38,6 @@ html.lenis, html.lenis body { height: auto; }
   --surface-raised: #141414;
   --vignette-color: #050505;
   --orb-color: rgba(200, 20, 20, 0.18);
-  --heading-outline-stroke: rgba(255, 255, 255, 0.18);
   --timeline-line: rgba(255, 255, 255, 0.06);
 }
 
@@ -67,7 +66,6 @@ html.light {
   --surface-raised: rgba(0, 0, 0, 0.09);
   --vignette-color: #f2f0eb;
   --orb-color: rgba(180, 20, 20, 0.09);
-  --heading-outline-stroke: rgba(0, 0, 0, 0.18);
   --timeline-line: rgba(0, 0, 0, 0.07);
 }
 
@@ -212,37 +210,16 @@ html.light #testimonials .dot-grid {
 }
 
 /* ─── Heading outline ghost ───────────────────────────────────────── */
-.heading-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--heading-outline-stroke);
-  transition: -webkit-text-stroke 0.3s ease;
-}
 
 /* ─── Scroll-reveal word split ────────────────────────────────────── */
-.word-reveal-wrapper {
-  overflow: hidden;
-  display: inline-block;
-  vertical-align: bottom;
-  margin-right: 0.18em;
-}
 
 /* ─── Ticker / marquee ────────────────────────────────────────────── */
 @keyframes ticker {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
-@keyframes ticker-reverse {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
 .ticker-inner {
   animation: ticker 28s linear infinite;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-}
-.ticker-inner-reverse {
-  animation: ticker-reverse 22s linear infinite;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -310,24 +287,6 @@ html.light #testimonials .dot-grid {
   .overflow-x-auto::-webkit-scrollbar { display: none; }
 }
 
-/* ─── Slide-in animations ─────────────────────────────────────────── */
-@keyframes slideUpFade {
-  from { opacity: 0; transform: translateY(48px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-60px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-@keyframes slideInRight {
-  from { opacity: 0; transform: translateX(60px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.88); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
 /* ─── Utility keyframes (shared across pages) ─────────────────────── */
 @keyframes spin {
   to { transform: rotate(360deg); }
@@ -364,7 +323,7 @@ html.light #testimonials .dot-grid {
 
 /* ─── Reduced motion ──────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .ticker-inner, .ticker-inner-reverse, .ticker-inner-fast { animation: none; }
+  .ticker-inner, .ticker-inner-fast { animation: none; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
@@ -410,17 +369,7 @@ html.gyro-on .tilt-glare { display: block; opacity: 1; }
   .tilt-glare { display: none; }
 }
 
-/* ── Smoked-glass cards (watchlog grid): the poster fills the card, details sit on a frosted dark plate ── */
-.gc { aspect-ratio: 2 / 3; border-radius: 16px; overflow: hidden; background: #0a0a0a; isolation: isolate; }
-.gc-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.gc-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-.gc-pill {
-  position: absolute; top: 10px; left: 10px; z-index: 2; padding: 4px 11px; border-radius: 99px;
-  font: 9px var(--ff-mono); letter-spacing: 0.18em; text-transform: uppercase;
-  background: linear-gradient(135deg, rgba(20,20,28,0.7), rgba(12,12,18,0.55));
-  -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6);
-  border: 1px solid rgba(255,255,255,0.3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px -4px rgba(0,0,0,0.6);
-}
+/* ── Round glass button on cards ── */
 .gc-btn {
   width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
   background: linear-gradient(135deg, rgba(20,20,28,0.78), rgba(10,10,16,0.66));
@@ -429,26 +378,6 @@ html.gyro-on .tilt-glare { display: block; opacity: 1; }
 }
 .gc-btn svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
 .gc-btn:disabled { cursor: not-allowed; opacity: 0.5; }
-/* Details sit straight on the poster over a dark fade, with no card of their own */
-.gc-plate {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 72px 12px 12px;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
-  background: linear-gradient(to top, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.9) 45%, rgba(0,0,0,0.62) 75%, rgba(0,0,0,0) 100%);
-}
-.gc-spec { display: none; }
-.gc-plate > :not(.gc-spec) { position: relative; text-shadow: 0 1px 3px rgba(0,0,0,0.8), 0 0 10px rgba(0,0,0,0.6); }
-.gc-prefix { font: 10px var(--ff-mono); color: #b8a0ff; }
-.gc-title { font: 600 13px/1.25 var(--ff-body); color: #fff; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.gc-sub { font: 10px var(--ff-mono); color: rgba(255,255,255,0.82); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gc-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.gc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; font: 9px var(--ff-mono); color: rgba(255,255,255,0.8); }
-/* favourite person: round avatar in the plate's title row (name in the tooltip), so nothing sits on the poster */
-.gc-titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.gc-titlerow > a { flex: 1; min-width: 0; }
-.gc-avatar { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; margin: -3px 0; background: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 11px;
-  border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 2px 8px -2px rgba(0,0,0,0.7); }
-.gc-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (max-width: 640px) { .gc-plate { padding: 64px 10px 10px; } }
 
 /* ── Card grid: a fixed column count per screen width, taller cards on large screens ── */
 .wl-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -456,10 +385,3 @@ html.gyro-on .tilt-glare { display: block; opacity: 1; }
 @media (min-width: 880px)  { .wl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .wl-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (min-width: 1240px) { .wl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; } }
-@media (min-width: 1000px) {
-  .gc { aspect-ratio: 3 / 5; }
-  .gc-plate { padding: 80px 14px 14px; }
-  .gc-title { font-size: 14px; }
-  .gc-sub, .gc-row { font-size: 10.5px; }
-}
-.gc-skel { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); animation: pulse 1.6s ease infinite; }

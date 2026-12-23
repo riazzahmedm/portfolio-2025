@@ -13,9 +13,9 @@ One Next.js app that holds Riaz's portfolio and several personal "modules". Live
 | Shop | `/shop` | Original digital-art prints: cart, checkout with manual UPI payment, orders, customer sign-in by email code |
 | Movies | `/movies` (+ `/movies/[id]`, `/lists`, `/tracker`, `/wrapped`) | The watch log, Watch Later, curated lists, series progress, a yearly "Wrapped", Instagram story share cards |
 | Been there | `/places` (+ `/places/[id]`) | A timeline of cafes, restaurants, street food, activities and theatre visits, with a wishlist, search, filters and a By place view |
-| Blog | `/blog` ("Field Notes") | Stories written in an admin editor; a post can carry an interactive flythrough |
+| Blog | `/blog` ("Field Notes") | Stories written in an admin editor; a post can carry an interactive trail map |
 | Art | `/art` | A gallery of digital art |
-| Flythrough | `/flythrough/ebc` | A scroll-driven 3D trek of Everest Base Camp (a standalone page in `public/`, not React) |
+| Trail map | `/flythrough/ebc` | A hand-drawn map of the Everest Base Camp trek that draws itself as you scroll (a standalone page in `public/`, not React) |
 | Installable app | any page | The site installs as an app (Chrome, Edge, and Add to Home Screen on iPhone); it opens on the hub, with shortcuts such as "Log a place" |
 | Admin | `/admin` | Password-gated dashboard: overview, shop, movies, places, blog, art |
 
@@ -25,7 +25,7 @@ Reading is public everywhere. **Writing is admin-only** (one password, a signed 
 
 - **Next.js 16** (App Router) and **React 19**, TypeScript, Tailwind 4 (tokens mostly in `app/globals.css`, much styling is inline)
 - **Supabase** (Postgres + Storage) for all data. Every Supabase call is server-side, in API routes and server components; there are no `NEXT_PUBLIC_` keys
-- **TMDB** for film metadata, **framer-motion** and **lenis** for motion, **three.js r128** (self-hosted) for the flythrough, **next/og** for the share-card images
+- **TMDB** for film metadata, **framer-motion** and **lenis** for motion, **next/og** for the share-card images
 - Hosted on **Vercel**. Payments are manual UPI (the customer pays, then submits the UTR; the admin confirms)
 
 > This is a newer Next.js than most training data covers. Before using an unfamiliar API, read the matching guide in `node_modules/next/dist/docs/`.
@@ -75,7 +75,7 @@ The whole database is created by one file, [`supabase/full-schema.sql`](supabase
 app/                  routes: pages and API routes (app/api/**)
 components/           UI by module: movies, places, blog, shop, art, admin, sections (home page), ui (shared)
 lib/                  server helpers, types and pure logic (the *.test.ts files test the pure parts)
-public/               static files, including the standalone flythrough (public/flythrough/)
+public/               static files, including the standalone trail map (public/flythrough/)
 supabase/             migrations.sql (hand-run SQL)
 docs/superpowers/     design specs and implementation plans written for earlier features
 ```

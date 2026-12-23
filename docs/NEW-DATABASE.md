@@ -31,8 +31,8 @@ Use this when the database is lost or you need a fresh one. The old project (`lb
 Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. (Customer sign-in needs the email setup in section 3 and is tested separately.)
 
 ## 6. Bring the content back
-- **Movies and Watch Later:** export your data from Letterboxd (Settings, Import & Export, Export Your Data), then use the import in the admin Movies tab. TMDB fills in posters and details. Personal vibes and notes are re-entered.
-- **Blog:** rewrite or paste the posts in `/blog/admin` and re-upload the photos. The Everest day texts survive in `public/flythrough/ebc.html`.
+- **Movies and Watch Later:** export your data from Letterboxd (Settings, Import & Export, Export Your Data), then run `node --env-file=.env.local scripts/restore-letterboxd.mjs <unzipped folder>`. TMDB fills in posters and details. Personal vibes and notes are re-entered.
+- **Blog:** rewrite or paste the posts in `/blog/admin` and re-upload the photos. Short Everest day notes survive in `public/flythrough/ebc.html`.
 - **Art and shop:** upload the original artwork again and re-create the products and prices. Check your bank or UPI history for any real orders you need to follow up.
 - **Been there, lists, series:** re-enter (it goes quickly).
 

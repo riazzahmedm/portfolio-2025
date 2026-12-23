@@ -13,7 +13,7 @@ Browser ──► Next.js (Vercel)
                       ├─ TMDB      film search, details, where to watch (proxied through /api/tmdb/*)
                       └─ next/og   share-card images (/api/*-card/[id])
 
-public/flythrough/ebc.html  ── a standalone three.js page, served through a rewrite
+public/flythrough/ebc.html  ── a standalone SVG page (the trail map), served through a rewrite
 ```
 
 - **All Supabase access is server-side.** There are no `NEXT_PUBLIC_` keys. The browser only talks to this app's own `/api/*` routes.
@@ -69,7 +69,7 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 - **The log (`logs`).** Type (movie, series, episode), TMDB id, title, poster, year, a **vibe** (`masterpiece` "This is Cinema", `loved`, `solid` "Mid", `fine` "Boring", `painful`), review, watched date, platform, plus for theatre visits the place, screen format, and a separate theatre vibe and time of day. Series logs carry season and episode.
 - **Pages.** The grid with search and a filter panel and an "On this day" strip; a detail page; `/movies/lists` and `/lists/[slug]` (curated, ordered lists); `/movies/tracker` (series progress); `/movies/wrapped` (a yearly recap, the largest file in the repo, about 1700 lines).
 - **Watch Later** (`watchlist`) shows where each title streams (`/api/watchlist/providers`).
-- **TMDB** is only called through `/api/tmdb/*`, guarded by `lib/tmdb-guard.ts`. A Letterboxd CSV import exists (`/api/movies/import`).
+- **TMDB** is only called through `/api/tmdb/*`, guarded by `lib/tmdb-guard.ts`. A Letterboxd export is restored with `scripts/restore-letterboxd.mjs`. (`/api/movies/import` and `components/movies/LetterboxdImport.tsx` exist but no page uses them.)
 - **Share cards.** See "Share cards" below.
 
 ### Been there (`/places`)
@@ -83,7 +83,7 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 
 ### Blog ("Field Notes", `/blog`)
 - Posts are in `blog_posts`; the body is a list of content blocks (`ContentBlock` in `lib/blog.types.ts`: markdown, video embeds, and a **raw HTML block that is rendered as-is, so it must stay admin-only**), drawn by `components/blog/BlockRenderer.tsx`; the editor is `components/blog/AdminForm.tsx` (`/blog/admin`). Images go to the `blog-images` bucket.
-- A post can show a **flythrough card**: `lib/blog-extras.ts` maps a post slug to its flythrough, and `components/blog/FlythroughCard.tsx` renders it. The card also copies the post's accent colour into `localStorage['fly-accent']` so the flythrough can use it.
+- A post can show a **trail map card**: `lib/blog-extras.ts` maps a post slug to its page, and `components/blog/FlythroughCard.tsx` renders it.
 
 ### Shop (`/shop`)
 - Prints with variants (sizes), categories, tags, bundle deals and coupons; pricing rules in `lib/shop-pricing.ts`.
@@ -97,15 +97,12 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 ### Portfolio (`/`) and case studies (`/work/[slug]`)
 The home page sections are in `components/sections/` and fed from `lib/data.ts` (`PROJECTS` and the rest). `lib/work.ts` adds the long-form brief and build notes per project; `generateStaticParams` pre-renders the case-study pages. To add a project, add it to `PROJECTS` and give it an entry in `DETAILS` in `lib/work.ts`.
 
-### Everest Base Camp flythrough (`/flythrough/ebc`)
-A single self-contained page: `public/flythrough/ebc.html`, three.js r128 (`three.min.js` self-hosted), real elevation data (`khumbu-height.png`, a Terrarium-encoded DEM). Its own docs are in the file's comments; the essentials:
-- **Scroll maps to the journey.** Scroll fraction `q` (0 to 1): the first `PRO` (about 9.5%) walks through Lukla; up to `QE` (about 91.5%) is the trek and an orbit of Everest; the rest rolls the end credits. `p` is the trek progress inside that.
-- **Content is data at the top of the script:** `stops` (days, places, altitudes, cards), `moods` (sky and light by progress), `peaks` (labels), `route` (GPS waypoints).
-- **Lukla** is generated code: instanced houses, shops and roofs along a street, a Kani gate, an airstrip, and a plane that lands as you scroll. The ground around the street is levelled (`townAt` / `terrainH`).
-- **Quality tiers:** `LOW` (narrow screen, 4 or fewer cores, 4 GB or less) and `REDUCED` (prefers reduced motion).
-- **Theme.** Uses the portfolio's fonts and takes its accent colour from `localStorage['fly-accent']` (steel blue `138,151,168` by default).
-- **Debug hook:** `window.__ebc.setQ(q)` and `setP(p)` jump to a scroll position (handy for screenshots).
-- Linked from the blog post (a card) and from the sitemap.
+### Everest Base Camp trail map (`/flythrough/ebc`)
+A standalone page, `public/flythrough/ebc.html`: one SVG drawn by script, no libraries. The address keeps its old name so existing links still work (it replaced a three.js flythrough, which is in git history).
+- **Scroll maps to the walk.** `trail-core.js` turns the scroll fraction into the current stop, altitude and day card; the walk ends at 0.83 and the rest pulls back to the whole trail, a helicopter home and the trip numbers.
+- **Content is data at the top of the script:** `route` (GPS waypoints), `stops` (days, altitudes, notes, photos from `blog-images`) and `peaks`. Mountains, contours and forests are drawings placed for effect, not survey data.
+- **Theme** follows the blog's `localStorage['blog-theme']`, else the device. Reduced motion turns off the easing and the stamp thud.
+- **Link preview** is `ebc-preview.jpg` (800x499). Linked from the blog post (a card) and from the sitemap.
 
 ### Share cards
 - `lib/share-card.tsx` draws the ember card (glow, sparks, a tilted poster, a headline, a two-line caption, a footer) with `next/og` at 1080x1920.

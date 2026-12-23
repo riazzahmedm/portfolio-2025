@@ -1,7 +1,7 @@
 'use client'
 import PlatformIcon from '@/components/movies/PlatformIcon'
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { Film, Tv, Clock, RefreshCw, Share2, Flame, CalendarDays, BarChart2, Download } from 'lucide-react'
+import { Film, Tv, Clock, RefreshCw, Share2, Flame, Download } from 'lucide-react'
 import { navIcon, NAV_ICON_SIZE } from '@/components/ui/nav-icon'
 import type { MovieLog, FavoritePerson } from '@/lib/movies.types'
 import { VIBES, PLATFORMS, DRAWS } from '@/lib/movies.types'
@@ -201,7 +201,7 @@ function BarRow({ label, value, max, color = '#ffc861', emoji, rank, animate = f
 function ShareCardModal({
   stats, scopeLabel, yearScope, onClose,
 }: {
-  stats:      NonNullable<ReturnType<typeof computeStats>>
+  stats:      WrappedStats
   scopeLabel: string
   yearScope:  string
   onClose:    () => void
@@ -212,7 +212,6 @@ function ShareCardModal({
   const peakDow      = [...stats.dayOfWeekCounts].sort((a, b) => b.count - a.count)[0]
   const topGenres3   = stats.topGenres.slice(0, 3)
   const maxGenreCount = topGenres3[0]?.[1] ?? 1
-  const topDecade    = [...stats.decadeCounts].sort((a, b) => b[1] - a[1])[0]
   const topGenreColor = topGenreName ? (GENRE_COLORS[topGenreName] ?? '#b8a0ff') : '#b8a0ff'
   const movieRatio   = stats.total > 0 ? (stats.movies / stats.total) * 100 : 50
 
@@ -630,26 +629,22 @@ function ShareCardModal({
 }
 
 // helper so ShareCardModal can reference the return type
-function computeStats(filteredLogs: import('@/lib/movies.types').MovieLog[], sectionFilter: 'all' | 'movie' | 'series') {
-  if (!filteredLogs.length) return null
-  // (mirrored shape — actual computation is in the useMemo above)
-  return {} as {
-    total: number; movies: number; series: number; rewatches: number; totalHrs: number
-    topGenres: [string, number][]; topGenre: [string, number] | null
-    vibeCounts: [string, number][]; vibeTotal: number
-    topPeople: { person: import('@/lib/movies.types').FavoritePerson; count: number }[]
-    monthEntries: [string, number][]; peakMonth: [string, number]
-    platformCounts: [string, number][]; drawCounts: [string, number][]
-    topActors: [string, number][]; topDirectors: [string, number][]
-    dayOfWeekCounts: { label: string; count: number }[]
-    decadeCounts: [string, number][]
-    streak: { days: number; from: string; to: string }
-    vibeVsRating: { vibe: string; avgRating: number; count: number }[]
-    topPlatform: string | null
-    topLanguage: string | null
-    hiddenGem: import('@/lib/movies.types').MovieLog | null
-    maxInOneDay: number
-  }
+type WrappedStats = {
+  total: number; movies: number; series: number; rewatches: number; totalHrs: number
+  topGenres: [string, number][]; topGenre: [string, number] | null
+  vibeCounts: [string, number][]; vibeTotal: number
+  topPeople: { person: import('@/lib/movies.types').FavoritePerson; count: number }[]
+  monthEntries: [string, number][]; peakMonth: [string, number]
+  platformCounts: [string, number][]; drawCounts: [string, number][]
+  topActors: [string, number][]; topDirectors: [string, number][]
+  dayOfWeekCounts: { label: string; count: number }[]
+  decadeCounts: [string, number][]
+  streak: { days: number; from: string; to: string }
+  vibeVsRating: { vibe: string; avgRating: number; count: number }[]
+  topPlatform: string | null
+  topLanguage: string | null
+  hiddenGem: import('@/lib/movies.types').MovieLog | null
+  maxInOneDay: number
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────

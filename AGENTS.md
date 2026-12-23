@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # Working in this repo
 
-Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there, Blog, Art, an Everest flythrough) in one Next.js app. Start with [`README.md`](README.md) for the map, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how things are built, and [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md) for what is done and what is open.
+Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there, Blog, Art, an Everest trail map) in one Next.js app. Start with [`README.md`](README.md) for the map, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how things are built, and [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md) for what is done and what is open.
 
 ## Rules from the owner (follow these)
 
@@ -17,6 +17,7 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 5. **Keep the UI consistent** with the existing screens (see "UI conventions"). Do not invent a new pattern when one exists.
 6. **Never print or commit secrets.** Env var names are in `.env.example`; values are in `.env.local` and Vercel.
 7. **Ask before adding a dependency** (`npm install`). The owner has blocked installs before; explain why a package is needed and offer alternatives.
+8. **Clear unused code as you go.** When you rework a component, remove what it leaves behind (files, imports, variables, styles). Keep styles that are built by name (`cine-on-*`) or that target HTML saved in blog posts.
 
 ## Gotchas learned the hard way
 
@@ -28,17 +29,17 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 - **Dev server and `.next`:** after a production build, clear `.next` (`rm -rf .next`) before `npm run dev`. Do not delete `.next` while a dev server is running.
 - **Port 3000 may belong to another project** on the owner's machine. Check with `lsof -iTCP:3000 -sTCP:LISTEN` and use `npm run dev -- -p 3100` rather than stopping someone else's server.
 - **The dev server is often opened inside a cross-origin preview frame.** That is why `next.config.ts` has `allowedDevOrigins` and drops `X-Frame-Options` in development. Do not "clean that up".
-- **ESLint** is expected to report 0 errors and roughly 70 warnings (mostly `react-hooks/set-state-in-effect` and `<img>`). Do not add new ones. `public/**` is ignored (vendored three.js).
+- **ESLint** is expected to report 0 errors and roughly 70 warnings (mostly `react-hooks/set-state-in-effect` and `<img>`). Do not add new ones. `public/**` is ignored.
 - **The service worker (`public/sw.js`) caches only the offline page, on purpose.** Do not add caching for pages or API responses without thinking about admin, shop and stale data. Bump `VERSION` when you change what it caches. It registers in production only, so test it with `npm run build && npm start`, not `npm run dev`.
 - **React style warnings:** do not mix a `border` shorthand with `borderStyle` in one style object that changes between renders.
 - **Admin-only features stay admin-only in both places:** hide the control for visitors (`isAdmin` from `/api/auth/admin`) **and** check `isAdmin()` in the route. Share cards and their routes are admin-only; the blog's copy-link Share is public.
 - **Share cards (`next/og`)** fetch fonts from Google at render time, need plain `<img>` tags, and output PNG (1.1 to 1.7 MB for the poster cards). See `lib/share-card.tsx`.
-- **The flythrough is not React.** It is `public/flythrough/ebc.html` with three.js r128. In r128, `InstancedMesh.setColorAt` sizes its colour buffer from the current `count`, so keep the full capacity while building and trim `count` afterwards (see the Lukla block). Overfilling an instanced mesh makes WebGL log "Vertex buffer is not big enough".
+- **The trail map is not React.** It is `public/flythrough/ebc.html` (one SVG drawn by script) with its page-free logic in `trail-core.js` (tested by `lib/trail-core.test.ts`). The SVG and the HTML around it share one id space: a repeated id once blanked the walked line and froze the altitude, and a test now forbids it.
 
 ## UI conventions
 
-- **Dark by default.** Tokens are in `app/globals.css` (`--bg #050505`, `--lime #82ff1f`, `--lavender #b8a0ff`, `--red #e02020`). Movies and Been there use lavender as their accent; the blog is lime but each post can carry its own colour.
-- **Handmade redesign, in progress:** each section takes the world of its object on the hub desk, with `--ff-hand` / `--ff-hand-bold` headings and the hand-drawn cursor. Done: the hub and every watchlog screen (a cinema: `app/movies/cinema.css`, imported by `app/movies/layout.tsx`, everything under `.cine` or `.cine-overlay`; marquee titles use `--ff-marquee`, Limelight). Every other screen still follows the rules below until it is redone.
+- **Dark by default.** Tokens are in `app/globals.css` (`--bg #050505`, `--lime #82ff1f`, `--lavender #b8a0ff`, `--red #e02020`). Movies and Been there use lavender as their accent; the blog has its own paper and red-pen colours (see below).
+- **Handmade redesign, in progress:** each section takes the world of its object on the hub desk, with `--ff-hand` / `--ff-hand-bold` headings. The hub and the watchlog keep the system cursor (owner's call); other pages still show the hand-drawn one (`components/ui/CustomCursor.tsx`). Done: the hub and every watchlog screen (a cinema: `app/movies/cinema.css`, imported by `app/movies/layout.tsx`, everything under `.cine` or `.cine-overlay`; marquee titles use `--ff-marquee`, Limelight), and the blog (a scrapbook: `app/blog/blog.css`, readers see it under `.fn-scrap`; stories pasted as HTML bring their own styles, so overrides there must be more specific than `.blog-html-block .x`). Every other screen still follows the rules below until it is redone.
 - **Fonts** (set in `app/layout.tsx`): `--ff-display` Oswald, `--ff-body` Space Grotesk, `--ff-mono` Space Mono, `--ff-serif` Playfair Display, `--ff-art` Syne. Titles are uppercase Oswald, labels are small mono caps, taglines are italic serif.
 - **Section pages** open with the `NavBack` / `ScrollNav` bar (icons are bare 22px `navIcon`s, with a small `navBadge` for counts), then a header (the Watchlog's, or `components/ui/PageHeader.tsx`), then a search bar plus a Filters button that opens a panel.
 - **Card actions** (edit, delete, share) are round `gc-btn` buttons that appear on hover with a mouse and on tap on touch screens (`useTapReveal`). Destructive actions go through `ConfirmModal`. Use `sonner` toasts for results.
@@ -59,9 +60,9 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 |---|---|
 | Movies (log, Watch Later, lists, Wrapped) | `app/movies/`, `components/movies/`, `lib/movies.types.ts`, `app/api/movies/` |
 | Been there | `app/places/`, `components/places/`, `lib/places-core.ts` (pure logic, tested), `lib/places-feed.server.ts`, `app/api/places/` |
-| Blog | `app/blog/`, `components/blog/`, `lib/blog.server.ts`, `lib/blog-extras.ts` (flythrough cards) |
+| Blog | `app/blog/`, `components/blog/`, `lib/blog.server.ts`, `lib/blog-extras.ts` (trail map cards) |
 | Shop | `app/shop/`, `components/shop/`, `app/api/shop/`, `app/api/admin/shop/`, `lib/shop*.ts` |
 | Share cards | `lib/share-card.tsx`, `app/api/hype-card/`, `app/api/watched-card/`, `app/api/story-card/` |
-| Flythrough | `public/flythrough/ebc.html` |
+| Trail map | `public/flythrough/ebc.html`, `public/flythrough/trail-core.js` |
 | Admin | `app/admin/page.tsx`, `components/admin/`, `lib/admin-auth.ts` |
 | Home page and case studies | `components/sections/`, `lib/data.ts`, `lib/work.ts` |

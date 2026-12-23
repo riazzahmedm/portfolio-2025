@@ -144,16 +144,6 @@ export interface TMDBResult {
   number_of_seasons?: number
 }
 
-export interface TMDBPerson {
-  id:           number
-  name:         string
-  character?:   string   // cast
-  job?:         string   // crew
-  department?:  string
-  profile_path: string | null
-  order?:       number
-}
-
 export interface TMDBEpisode {
   id:             number
   episode_number: number

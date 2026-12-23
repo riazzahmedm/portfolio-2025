@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { Clapperboard, Film, Tv, X, Search, ChevronDown, Bookmark, Sparkles, LayoutGrid, CalendarDays, List, Radio, SlidersHorizontal } from 'lucide-react'
+import { Clapperboard, X, Search, ChevronDown, Bookmark, Sparkles, LayoutGrid, CalendarDays, List, Radio, SlidersHorizontal } from 'lucide-react'
 import { navIcon } from '@/components/ui/nav-icon'
 import type { MovieLog, WatchlistItem, TMDBResult, WatchProvidersLite } from '@/lib/movies.types'
 import { VIBES } from '@/lib/movies.types'
@@ -19,26 +19,6 @@ import { AnimatePresence } from 'framer-motion'
 import Loader from '@/components/ui/Loader'
 import NavBack from '@/components/ui/NavBack'
 import { vibeInk } from '@/lib/movie-stub-core'
-
-// ── Stat tile ────────────────────────────────────────────────────────────────
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
-  return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px',
-      padding: '14px 12px',
-      background: 'var(--surface)', border: '1px solid var(--border-card)',
-      borderRadius: '14px',
-    }}>
-      <div style={{ color: '#b8a0ff' }}>{icon}</div>
-      <div style={{ fontSize: '22px', fontWeight: 700, fontFamily: 'var(--ff-display)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-        {value}
-      </div>
-      <div style={{ fontSize: '10px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)' }}>
-        {label}
-      </div>
-    </div>
-  )
-}
 
 // ── Labelled group inside the filter panel ───────────────────────────────────
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
@@ -123,8 +103,6 @@ function CalendarHeatmap({ logs }: { logs: MovieLog[] }) {
     logs.forEach(l => { m[l.watched_on] = (m[l.watched_on] ?? 0) + 1 })
     return m
   }, [logs])
-
-  const maxCount = useMemo(() => Math.max(1, ...Object.values(dateMap)), [dateMap])
 
   // Build 53-week grid ending today
   const today   = new Date(); today.setHours(12, 0, 0, 0)
@@ -267,7 +245,6 @@ export default function MoviesPage() {
   const [loading,       setLoading]       = useState(true)
   const [loaded,        setLoaded]        = useState(false)
   const [loadingMore,   setLoadingMore]   = useState(false)
-  const [page,          setPage]          = useState(1)
   const [hasMore,       setHasMore]       = useState(false)
   const [total,         setTotal]         = useState(0)
   const [movieTotal,    setMovieTotal]    = useState(0)
@@ -321,7 +298,6 @@ export default function MoviesPage() {
       const more = data.length < tot
       setHasMore(more)
       hasMoreRef.current = more
-      setPage(1)
       pageRef.current = 1
     } catch {
       toast.error('Failed to load logs — check your connection')
@@ -348,7 +324,6 @@ export default function MoviesPage() {
         hasMoreRef.current = more
         return next
       })
-      setPage(nextPage)
       pageRef.current = nextPage
     } catch {
       toast.error('Failed to load more')
@@ -429,7 +404,7 @@ export default function MoviesPage() {
     filterRef.current = filter
     if (!filterChangedRef.current) { filterChangedRef.current = true; return }
     setLogs([])
-    setPage(1);        pageRef.current = 1
+    pageRef.current = 1
     setHasMore(false); hasMoreRef.current = false
     fetchLogs(filter)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -496,11 +471,6 @@ export default function MoviesPage() {
     movie:  movieTotal,
     series: seriesTotal,
   }
-
-  // ── Unique series count (deduped by tmdb_id — one show = one count) ──
-  const uniqueSeriesCount = new Set(
-    logs.filter(l => l.type === 'series').map(l => l.tmdb_id ?? l.title)
-  ).size
 
   // ── Derive filter options from loaded logs ──
   const availableYears = Array.from(

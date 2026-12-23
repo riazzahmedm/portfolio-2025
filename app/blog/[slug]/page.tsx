@@ -11,6 +11,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site'
 import BlockRenderer from '@/components/blog/BlockRenderer'
 import RelatedPosts from '@/components/blog/RelatedPosts'
 import PostAdminActions from '@/components/blog/PostAdminActions'
+import Photo from '@/components/blog/Photo'
 import ScrollNav from '@/components/ui/ScrollNav'
 import ReadingProgress from '@/components/blog/ReadingProgress'
 import PostRail from '@/components/blog/PostRail'
@@ -82,46 +83,49 @@ export default async function BlogPostPage({ params }: Params) {
       />
       <ReadingProgress />
 
-      {/* ── Top bar: the story's title once you scroll, the theme switch, and the admin actions ── */}
+      {/* ── Top bar: the story's title once you scroll, the light switch, and the admin actions ── */}
       <ScrollNav>
         <div className="fn-navin" style={{ justifyContent: 'space-between' }}>
-          <NavBack />
+          <NavBack style={{ font: '700 21px/1 var(--ff-hand)' }} />
           <div className="fn-navtitle">{post.title}</div>
           <ThemeToggle />
           {admin && <PostAdminActions slug={post.slug} title={post.title} />}
         </div>
       </ScrollNav>
 
-      {/* ── Hero: the cover runs full-bleed behind the title ── */}
-      <section className="fn-hero">
-        {post.cover_image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.cover_image} alt="" data-cover crossOrigin="anonymous" fetchPriority="high" decoding="async" />
-        )}
-        <div className="fn-hero-in">
-          {!post.published && admin && <div className="fn-draft">Draft — not published</div>}
-          {post.tags.length > 0 && (
-            <div className="fn-tags">
-              {post.tags.map(t => (
-                <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`} className="fn-herotag">{t}</Link>
-              ))}
-            </div>
-          )}
-          <h1>{post.title}</h1>
-          {post.excerpt && <p className="fn-dek">{post.excerpt}</p>}
+      <article className="fn-page">
+        <div className="fn-cover fn-print">
+          <i className="fn-tape fn-tape--l" aria-hidden="true" />
+          <i className="fn-tape fn-tape--r" aria-hidden="true" />
+          <Photo src={post.cover_image} eager />
         </div>
-      </section>
 
-      {fly && <FlythroughCard fly={fly} />}
-
-      {/* ── Meta rail beside the story ── */}
-      <div className="fn-shell">
+        {!post.published && admin && <div className="fn-draft">Draft, not published</div>}
+        <h1>{post.title}</h1>
+        {post.excerpt && <p className="fn-dek">{post.excerpt}</p>}
+        {post.tags.length > 0 && (
+          <div className="fn-tags">
+            {post.tags.map(t => (
+              <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`}>{t}</Link>
+            ))}
+          </div>
+        )}
         <PostRail slug={post.slug} written={month} minutes={mins} />
-        <article className="fn-article">
+
+        {fly && <FlythroughCard fly={fly} />}
+
+        <div className="fn-body">
           <BlockRenderer blocks={post.content} />
-          {fly && <FlythroughCard fly={fly} compact />}
-        </article>
-      </div>
+        </div>
+
+        {fly && <FlythroughCard fly={fly} compact />}
+
+        <div className="fn-sign">
+          <span>— Riaz</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/shop-logo.png" alt="" />
+        </div>
+      </article>
 
       <RelatedPosts posts={related} />
     </AccentScope>

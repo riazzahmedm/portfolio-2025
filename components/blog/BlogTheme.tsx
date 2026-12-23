@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { Moon, Sun } from 'lucide-react'
-import { navIcon, NAV_ICON_SIZE } from '@/components/ui/nav-icon'
 
 type Theme = 'dark' | 'light'
 const KEY = 'blog-theme'
@@ -40,23 +39,25 @@ export function BlogTheme({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(KEY, next) } catch { /* it just won't be remembered */ }
   }
 
-  // The post editor is a dark-only screen
-  const effective: Theme = pathname.startsWith('/blog/admin') ? 'dark' : theme
+  // The post editor is a dark-only screen, and keeps the plain look: the scrapbook is for reading
+  const editing = pathname.startsWith('/blog/admin')
+  const effective: Theme = editing ? 'dark' : theme
 
   return (
     <Ctx.Provider value={{ theme: effective, toggle }}>
-      <div className="fn" data-theme={effective}>{children}</div>
+      <div className={editing ? 'fn' : 'fn fn-scrap'} data-theme={effective}>{children}</div>
     </Ctx.Provider>
   )
 }
 
-/** Bare sun/moon icon for the top bar, in the same style as the other bar icons. */
+/** The light switch in the top bar. */
 export function ThemeToggle() {
   const { theme, toggle } = useContext(Ctx)
   const toLight = theme === 'dark'
   return (
-    <button type="button" onClick={toggle} style={navIcon} aria-label={toLight ? 'Switch to light mode' : 'Switch to dark mode'} title={toLight ? 'Light mode' : 'Dark mode'}>
-      {toLight ? <Sun size={NAV_ICON_SIZE} /> : <Moon size={NAV_ICON_SIZE} />}
+    <button type="button" onClick={toggle} className="fn-switch" aria-label={toLight ? 'Switch to light mode' : 'Switch to dark mode'}>
+      {toLight ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+      {toLight ? 'lights on' : 'lights off'}
     </button>
   )
 }

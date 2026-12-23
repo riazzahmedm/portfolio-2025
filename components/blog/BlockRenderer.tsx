@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { ContentBlock } from '@/lib/blog.types'
@@ -205,7 +206,7 @@ function processHtml(raw: string): { styles: string; body: string } {
   // `* { … }` → `.blog-html-block * { … }`.
   const scopedCss = styleBlocks
     .join('\n')
-    .replace(/([^{}]+)\{/g, (match, selector) => {
+    .replace(/([^{}]+)\{/g, (_match, selector) => {
       const scoped = selector
         .split(',')
         .map((s: string) => {
@@ -233,10 +234,24 @@ function processHtml(raw: string): { styles: string; body: string } {
 
 function HtmlBlock({ content }: { content: string }) {
   const { styles, body } = processHtml(content)
+  const box = useRef<HTMLDivElement>(null)
+
+  // A photo inside the story that cannot load takes its frame with it, so no broken icon is left behind
+  useEffect(() => {
+    const root = box.current
+    if (!root) return
+    const drop = (img: HTMLImageElement) => { (img.closest('figure') ?? img).style.setProperty('display', 'none', 'important') }
+    const onError = (e: Event) => { if (e.target instanceof HTMLImageElement) drop(e.target) }
+    root.addEventListener('error', onError, true)   // image errors do not bubble, so listen on the way down
+    root.querySelectorAll('img').forEach(img => { if (img.complete && img.naturalWidth === 0) drop(img) })
+    return () => root.removeEventListener('error', onError, true)
+  }, [body])
+
   return (
     <>
       {styles && <style>{styles}</style>}
       <div
+        ref={box}
         className="blog-html-block"
         dangerouslySetInnerHTML={{ __html: body }}
       />

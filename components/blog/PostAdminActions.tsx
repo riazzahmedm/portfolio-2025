@@ -40,8 +40,8 @@ export default function PostAdminActions({ slug, title }: { slug: string; title:
         <Link href={`/blog/admin?edit=${slug}`} style={{
           display: 'flex', alignItems: 'center', gap: '6px',
           padding: '7px 12px', borderRadius: '100px',
-          border: '1px solid rgba(130,255,31,0.25)', background: 'rgba(130,255,31,0.06)',
-          color: '#82ff1f', textDecoration: 'none', fontSize: '12px', fontFamily: 'var(--ff-mono)',
+          border: '1px solid rgba(var(--fn-ink),0.3)', background: 'transparent',
+          color: 'var(--fn-text)', textDecoration: 'none', fontSize: '12px', fontFamily: 'var(--ff-mono)',
         }}>
           <Pencil size={12} />
         </Link>
@@ -51,8 +51,8 @@ export default function PostAdminActions({ slug, title }: { slug: string; title:
           style={{
             display: 'flex', alignItems: 'center', gap: '6px',
             padding: '7px 12px', borderRadius: '100px',
-            border: '1px solid rgba(224,96,96,0.25)', background: 'rgba(224,96,96,0.06)',
-            color: '#e06060', cursor: 'pointer', fontSize: '12px', fontFamily: 'var(--ff-mono)',
+            border: '1px solid rgba(var(--fn-accent-rgb),0.4)', background: 'transparent',
+            color: 'var(--fn-lime)', cursor: 'pointer', fontSize: '12px', fontFamily: 'var(--ff-mono)',
           }}
         >
           <Trash2 size={12} />

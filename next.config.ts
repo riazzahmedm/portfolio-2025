@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
     ]
   },
   async rewrites() {
-    // The Everest Base Camp flythrough is a standalone page in /public
+    // The Everest Base Camp trail map is a standalone page in /public
     return [{ source: '/flythrough/ebc', destination: '/flythrough/ebc.html' }]
   },
   async headers() {
