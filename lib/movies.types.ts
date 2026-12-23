@@ -174,13 +174,3 @@ export interface WatchProvidersLite {
   streaming: { name: string; logo: string | null }[]
   rentBuy:   boolean
 }
-
-// ── Letterboxd CSV row ───────────────────────────────────────────────────────
-export interface LetterboxdRow {
-  name:      string
-  year:      string
-  rating:    string   // 0.5–5 or empty
-  watchedOn: string
-  rewatch:   boolean
-  tags:      string[]
-}

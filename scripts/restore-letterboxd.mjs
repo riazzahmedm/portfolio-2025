@@ -1,7 +1,7 @@
 // One-off restore from a Letterboxd export folder: diary.csv -> logs, watchlist.csv -> watchlist.
 //   node --env-file=.env.local scripts/restore-letterboxd.mjs <export-folder> [--limit N] [--watchlist-only] [--diary-only]
 // Safe to re-run: a diary row already in logs (same title and watched date) and a watchlist film already queued are skipped.
-// Uses the service-role key, so it only runs on your computer. Same rating -> vibe mapping as /api/movies/import.
+// Uses the service-role key, so it only runs on your computer.
 import { createClient } from '@supabase/supabase-js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

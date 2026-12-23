@@ -69,7 +69,7 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 - **The log (`logs`).** Type (movie, series, episode), TMDB id, title, poster, year, a **vibe** (`masterpiece` "This is Cinema", `loved`, `solid` "Mid", `fine` "Boring", `painful`), review, watched date, platform, plus for theatre visits the place, screen format, and a separate theatre vibe and time of day. Series logs carry season and episode.
 - **Pages.** The grid with search and a filter panel and an "On this day" strip; a detail page; `/movies/lists` and `/lists/[slug]` (curated, ordered lists); `/movies/tracker` (series progress); `/movies/wrapped` (a yearly recap, the largest file in the repo, about 1700 lines).
 - **Watch Later** (`watchlist`) shows where each title streams (`/api/watchlist/providers`).
-- **TMDB** is only called through `/api/tmdb/*`, guarded by `lib/tmdb-guard.ts`. A Letterboxd export is restored with `scripts/restore-letterboxd.mjs`. (`/api/movies/import` and `components/movies/LetterboxdImport.tsx` exist but no page uses them.)
+- **TMDB** is only called through `/api/tmdb/*`, guarded by `lib/tmdb-guard.ts`. A Letterboxd export is restored with `scripts/restore-letterboxd.mjs`.
 - **Share cards.** See "Share cards" below.
 
 ### Been there (`/places`)
