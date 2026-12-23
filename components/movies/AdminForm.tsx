@@ -1,11 +1,11 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import { Search, X, ChevronDown, Check, RefreshCw, Eye, Bookmark, Users, BookOpen, Clapperboard, Building2, Layers, Tag, Music, Sparkles, Flame, MessageCircle, Trophy, Tv, Clock, Telescope } from 'lucide-react'
+import { Search, X, ChevronDown, Check, RefreshCw, Eye, Bookmark, Users, BookOpen, Clapperboard, Building2, Layers, Tag, Music, Sparkles, Flame, MessageCircle, Tv, Clock, Telescope, PenLine, Zap, Laugh, Heart, Shuffle, Flag, Globe } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LogType, LogStatus, TMDBResult, TMDBEpisode, FavoritePerson, MovieLog } from '@/lib/movies.types'
 import DatePicker from './DatePicker'
 import TMDBPreviewModal from './TMDBPreviewModal'
-import { VIBES, PLATFORMS, DRAWS } from '@/lib/movies.types'
+import { VIBES, PLATFORMS, DRAWS, STANDOUTS } from '@/lib/movies.types'
 import PlatformIcon from './PlatformIcon'
 import TheatreFields, { blankTheatre, theatreFromLog, type TheatreState } from './TheatreFields'
 
@@ -51,13 +51,14 @@ interface FormState {
   status:   LogStatus
   platform: string
   draws:    string[]
+  standouts: string[]
   rewatch:  boolean
 }
 
 const blank: FormState = {
   vibe: '', review: '',
   watchedOn: new Date().toISOString().split('T')[0],
-  status: 'watched', platform: '', draws: [], rewatch: false,
+  status: 'watched', platform: '', draws: [], standouts: [], rewatch: false,
 }
 
 // ── Draw icons (Lucide) ──────────────────────────────────────────────────────
@@ -72,7 +73,6 @@ const DRAW_ICONS: Record<string, React.ReactNode> = {
   visuals:        <Sparkles size={13} />,
   hype:           <Flame size={13} />,
   recommendation: <MessageCircle size={13} />,
-  awards:         <Trophy size={13} />,
   binge:          <Tv size={13} />,
   nostalgia:      <Clock size={13} />,
   curiosity:      <Telescope size={13} />,
@@ -151,17 +151,34 @@ function PlatformSelector({ value, onChange }: { value: string; onChange: (v: st
   )
 }
 
-function DrawsSelector({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+const STANDOUT_ICONS: Record<string, React.ReactNode> = {
+  performances: <Users size={13} />,
+  story:        <BookOpen size={13} />,
+  writing:      <PenLine size={13} />,
+  direction:    <Clapperboard size={13} />,
+  visuals:      <Sparkles size={13} />,
+  music:        <Music size={13} />,
+  action:       <Zap size={13} />,
+  humour:       <Laugh size={13} />,
+  emotion:      <Heart size={13} />,
+  twist:        <Shuffle size={13} />,
+  ending:       <Flag size={13} />,
+  world:        <Globe size={13} />,
+}
+
+/** A row of toggle chips: what drew me to it, and what stood out afterwards. */
+function ChipSelector({ options, icons, value, onChange }: { options: { key: string; label: string }[]; icons: Record<string, React.ReactNode>; value: string[]; onChange: (v: string[]) => void }) {
   function toggle(key: string) {
     onChange(value.includes(key) ? value.filter(k => k !== key) : [...value, key])
   }
   return (
     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-      {DRAWS.map(d => {
+      {options.map(d => {
         const on = value.includes(d.key)
         return (
           <button
             key={d.key} type="button"
+            aria-pressed={on}
             className="af-draws-btn"
             onClick={() => toggle(d.key)}
             style={{
@@ -174,7 +191,7 @@ function DrawsSelector({ value, onChange }: { value: string[]; onChange: (v: str
               transition: 'all 0.18s',
             }}
           >
-            {DRAW_ICONS[d.key]}
+            {icons[d.key]}
             <span>{d.label}</span>
           </button>
         )
@@ -374,6 +391,7 @@ export default function AdminForm({
     status:    initialLog.status,
     platform:  initialLog.platform ?? '',
     draws:     initialLog.draws ?? [],
+    standouts: initialLog.standouts ?? [],
     rewatch:   initialLog.rewatch ?? false,
   } : blank)
   const [theatre,         setTheatre]         = useState<TheatreState>(() => (initialLog ? theatreFromLog(initialLog) : blankTheatre()))
@@ -635,6 +653,7 @@ export default function AdminForm({
         platform:        form.platform || null,
         favorite_person: favPerson ?? null,
         draws:           form.draws,
+        standouts:       form.standouts,
         season:          selectedSeason ?? initialLog!.season ?? null,
         episode:         selectedEpisode?.episode_number ?? initialLog!.episode ?? null,
         episode_title:   selectedEpisode?.name ?? initialLog!.episode_title ?? null,
@@ -683,6 +702,7 @@ export default function AdminForm({
       platform:        form.platform || null,
       favorite_person: favPerson ?? null,
       draws:           form.draws,
+      standouts:       form.standouts,
       season:          selectedSeason ?? null,
       episode:         selectedEpisode?.episode_number ?? null,
       episode_title:   selectedEpisode?.name ?? null,
@@ -1130,7 +1150,13 @@ export default function AdminForm({
       {/* ── What drew you ── */}
       <div className="af-section" style={SECTION}>
         <SectionLabel>What drew you to it? (pick all that apply)</SectionLabel>
-        <DrawsSelector value={form.draws} onChange={v => setField('draws', v)} />
+        <ChipSelector options={DRAWS} icons={DRAW_ICONS} value={form.draws} onChange={v => setField('draws', v)} />
+      </div>
+
+      {/* ── What stood out ── */}
+      <div className="af-section" style={SECTION}>
+        <SectionLabel>What stood out after watching? (pick all that apply)</SectionLabel>
+        <ChipSelector options={STANDOUTS} icons={STANDOUT_ICONS} value={form.standouts} onChange={v => setField('standouts', v)} />
       </div>
 
       {/* ── Review ── */}

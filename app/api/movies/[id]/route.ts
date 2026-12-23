@@ -4,6 +4,7 @@ import { isAdmin }  from '@/lib/admin-auth'
 import { dbError } from '@/lib/api-error'
 import { LOGS_WITH_PLACE, placesNotReady } from '@/lib/movies-select'
 import { visitsNotReady } from '@/lib/places-core'
+import { standoutsFallback, STANDOUTS_SQL_HINT } from '@/lib/movie-standouts'
 import { omitFields } from '@/lib/pick'
 
 export async function GET(
@@ -35,8 +36,14 @@ export async function PATCH(
     } catch { /* non-fatal */ }
   }
 
-  const { data, error } = await supabase
-    .from('logs').update(body).eq('id', id).select().single()
+  const save = () => supabase.from('logs').update(body).eq('id', id).select().single()
+  let { data, error } = await save()
+  const fallback = standoutsFallback(error, body.standouts)
+  if (fallback === 'run-sql') return Response.json({ error: STANDOUTS_SQL_HINT }, { status: 503 })
+  if (fallback === 'retry') {
+    delete body.standouts
+    ;({ data, error } = await save())
+  }
   if (error && ('theatre_vibe' in body || 'theatre_timing' in body) && visitsNotReady(error)) return Response.json({ error: 'Run the Been there SQL block in supabase/migrations.sql first' }, { status: 503 })
   if (error) return dbError(error)
   // Hand back the row with its theatre attached, so the card can show it without a reload

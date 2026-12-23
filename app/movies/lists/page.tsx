@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { List, ListPlus, Plus, X, Loader2 } from 'lucide-react'
+import { ListPlus, Plus, X, Loader2 } from 'lucide-react'
 import { navIcon, NAV_ICON_SIZE } from '@/components/ui/nav-icon'
 import { toast } from 'sonner'
 import ScrollNav from '@/components/ui/ScrollNav'
 import NavBack from '@/components/ui/NavBack'
+import MarqueeHeader from '@/components/movies/MarqueeHeader'
 
 interface MovieList {
   id:          string
@@ -53,102 +54,31 @@ function NewListModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
   }
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 200,
-      background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px',
-    }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div style={{
-        width: '100%', maxWidth: '480px',
-        background: '#0f0f0f', border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: '20px', overflow: 'hidden',
-      }}>
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#b8a0ff' }}>New List</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center' }}>
-            <X size={16} />
-          </button>
+    <div className="cine-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="cine-modal" role="dialog" aria-modal="true" aria-label="New list">
+        <div className="cine-modal-head">
+          <h2>New list</h2>
+          <button type="button" className="cine-x" onClick={onClose} aria-label="Close"><X size={15} /></button>
         </div>
-
-        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Title */}
-          <div>
-            <label style={{ display: 'block', fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.3)', marginBottom: '6px' }}>TITLE *</label>
-            <input
-              autoFocus
-              value={title}
-              onChange={e => handleTitleChange(e.target.value)}
-              placeholder="e.g. Best of 2024"
-              style={{
-                width: '100%', boxSizing: 'border-box',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '10px', padding: '10px 14px',
-                color: '#fff', fontFamily: 'var(--ff-body)', fontSize: '14px', outline: 'none',
-              }}
-            />
-          </div>
-
-          {/* Slug */}
-          <div>
-            <label style={{ display: 'block', fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.3)', marginBottom: '6px' }}>SLUG *</label>
-            <input
-              value={slug}
-              onChange={e => { setSlug(e.target.value); setSlugTouched(true) }}
-              placeholder="best-of-2024"
-              style={{
-                width: '100%', boxSizing: 'border-box',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '10px', padding: '10px 14px',
-                color: 'rgba(255,255,255,0.6)', fontFamily: 'var(--ff-mono)', fontSize: '13px', outline: 'none',
-              }}
-            />
-            <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.2)', marginTop: '4px' }}>
-              /movies/lists/{slug || '…'}
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label style={{ display: 'block', fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.3)', marginBottom: '6px' }}>DESCRIPTION</label>
-            <textarea
-              value={description}
-              onChange={e => setDescription(e.target.value)}
-              placeholder="A short description…"
-              rows={3}
-              style={{
-                width: '100%', boxSizing: 'border-box', resize: 'vertical',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '10px', padding: '10px 14px',
-                color: '#fff', fontFamily: 'var(--ff-body)', fontSize: '13px', outline: 'none',
-                lineHeight: 1.5,
-              }}
-            />
-          </div>
-
-          {/* Buttons */}
-          <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
-            <button onClick={onClose} style={{
-              flex: 1, padding: '11px', borderRadius: '10px', cursor: 'pointer',
-              background: 'none', border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--ff-body)', fontSize: '13px',
-            }}>Cancel</button>
-            <button onClick={handleCreate} disabled={!title.trim() || !slug.trim() || saving} style={{
-              flex: 2, padding: '11px', borderRadius: '10px',
-              cursor: title.trim() && slug.trim() && !saving ? 'pointer' : 'not-allowed',
-              background: title.trim() && slug.trim() && !saving ? '#b8a0ff' : 'rgba(255,255,255,0.08)',
-              border: 'none',
-              color: title.trim() && slug.trim() && !saving ? '#000' : 'rgba(255,255,255,0.3)',
-              fontFamily: 'var(--ff-body)', fontSize: '13px', fontWeight: 600,
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-              transition: 'all 0.15s',
-            }}>
-              {saving ? <><Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> Creating…</> : 'Create List'}
+        <div className="cine-modal-body">
+          <label className="cine-field">Title *
+            <input autoFocus value={title} onChange={e => handleTitleChange(e.target.value)} placeholder="e.g. Best of 2024" />
+          </label>
+          <label className="cine-field">Slug *
+            <input value={slug} onChange={e => { setSlug(e.target.value); setSlugTouched(true) }} placeholder="best-of-2024" />
+            <span style={{ textTransform: 'none', letterSpacing: 0 }}>/movies/lists/{slug || '…'}</span>
+          </label>
+          <label className="cine-field">Description
+            <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="A short description…" rows={3} />
+          </label>
+          <div className="cine-modal-actions">
+            <button type="button" className="cine-btn is-ghost" onClick={onClose}>Cancel</button>
+            <button type="button" className="cine-btn is-grow" onClick={handleCreate} disabled={!title.trim() || !slug.trim() || saving}>
+              {saving ? <><Loader2 size={14} className="cine-spin" /> Creating…</> : 'Create list'}
             </button>
           </div>
         </div>
       </div>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   )
 }
@@ -168,7 +98,7 @@ export default function ListsPage() {
   }, [])
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
+    <div className="cine cine-room">
       {showNew && isAdmin && (
         <NewListModal
           onClose={() => setShowNew(false)}
@@ -176,74 +106,46 @@ export default function ListsPage() {
         />
       )}
 
-      <ScrollNav style={{ padding: '14px 24px' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <NavBack />
-          <div style={{ flex: 1 }} />
-          <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.12em' }}>LISTS</div>
+      <ScrollNav>
+        <div className="cine-bar">
+          <NavBack style={{ font: '700 21px/1 var(--ff-hand), cursive' }} />
           {isAdmin && (
-            <button type="button" onClick={() => setShowNew(true)} title="New list" aria-label="New list" style={{ ...navIcon, color: '#b8a0ff' }}>
+            <button type="button" onClick={() => setShowNew(true)} title="New list" aria-label="New list" style={{ ...navIcon, color: 'var(--amber)' }}>
               <ListPlus size={NAV_ICON_SIZE} />
             </button>
           )}
         </div>
       </ScrollNav>
 
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '48px 24px 80px' }}>
-        <div style={{ marginBottom: '48px' }}>
-          <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#b8a0ff', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ width: '18px', height: '1px', background: '#b8a0ff', display: 'inline-block' }} />
-            Curated
-          </div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--ff-display)', fontWeight: 400, fontSize: 'clamp(2.5rem, 10vw, 5rem)', letterSpacing: '0.06em', textTransform: 'uppercase', lineHeight: 0.95, background: 'linear-gradient(135deg, #ffffff 0%, rgba(184,160,255,0.85) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' } as React.CSSProperties}>
-            Lists
-          </h1>
-        </div>
+      <MarqueeHeader kicker="DOUBLE FEATURES" title="Lists" line={lists.length === 1 ? '1 programme, hand picked' : lists.length > 1 ? `${lists.length} programmes, hand picked` : 'hand picked'} />
 
+      <div className="cine-page">
         {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[1,2,3].map(i => <div key={i} style={{ height: '80px', borderRadius: '16px', background: 'var(--surface)', animation: 'pulse 1.6s ease infinite' }} />)}
+          <div className="cine-stack">
+            {[1,2,3].map(i => <div key={i} className="cine-pass cine-skel" style={{ height: '82px' }} />)}
           </div>
         ) : lists.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '80px 0' }}>
-            <div style={{ color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '14px', marginBottom: '20px' }}>No lists yet.</div>
+          <div className="cine-empty cine-blank">
+            No lists yet.
             {isAdmin && (
-              <button onClick={() => setShowNew(true)} style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '10px 20px', borderRadius: '10px', cursor: 'pointer',
-                background: 'rgba(184,160,255,0.1)', border: '1px solid rgba(184,160,255,0.25)',
-                color: '#b8a0ff', fontFamily: 'var(--ff-mono)', fontSize: '12px',
-              }}>
-                <Plus size={13} /> Create your first list
+              <button type="button" className="cine-btn" onClick={() => setShowNew(true)}>
+                <Plus size={15} /> Create your first list
               </button>
             )}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="cine-stack">
             {lists.map(list => {
               const count = list.movie_list_items?.[0]?.count ?? 0
               return (
-                <Link key={list.id} href={`/movies/lists/${list.slug}`} style={{ textDecoration: 'none' }}>
-                  <div style={{
-                    padding: '20px 24px', borderRadius: '16px',
-                    background: 'var(--surface)', border: '1px solid var(--border-card)',
-                    display: 'flex', alignItems: 'center', gap: '16px',
-                    transition: 'border-color 0.18s, transform 0.18s',
-                    cursor: 'pointer',
-                  }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(184,160,255,0.3)'; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-2px)' }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border-card)'; (e.currentTarget as HTMLDivElement).style.transform = 'none' }}
-                  >
-                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(184,160,255,0.1)', border: '1px solid rgba(184,160,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <List size={16} color="#b8a0ff" />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '15px', fontWeight: 600, color: '#fff', fontFamily: 'var(--ff-body)' }}>{list.title}</div>
-                      {list.description && <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--ff-body)', marginTop: '3px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{list.description}</div>}
-                    </div>
-                    <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.3)', flexShrink: 0 }}>
-                      {count} {count === 1 ? 'title' : 'titles'}
-                    </div>
+                <Link key={list.id} href={`/movies/lists/${list.slug}`} className="cine-pass">
+                  <div className="cine-pass-main">
+                    <h2>{list.title}</h2>
+                    {list.description && <p>{list.description}</p>}
+                  </div>
+                  <div className="cine-pass-end">
+                    <b>{count}</b>
+                    <small>{count === 1 ? 'title' : 'titles'}</small>
                   </div>
                 </Link>
               )

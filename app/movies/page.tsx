@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { Clapperboard, Film, Tv, X, Search, ChevronDown, Bookmark, Sparkles, LayoutGrid, CalendarDays, List, Radio, SlidersHorizontal } from 'lucide-react'
-import { navIcon, navBadge } from '@/components/ui/nav-icon'
+import { navIcon } from '@/components/ui/nav-icon'
 import type { MovieLog, WatchlistItem, TMDBResult, WatchProvidersLite } from '@/lib/movies.types'
 import { VIBES } from '@/lib/movies.types'
 import LogCard from '@/components/movies/LogCard'
@@ -13,11 +13,12 @@ import AdminForm from '@/components/movies/AdminForm'
 import NowWatching from '@/components/movies/NowWatching'
 import TiltToggle from '@/components/movies/TiltToggle'
 import ScrollNav from '@/components/ui/ScrollNav'
-import AmbientHeader from '@/components/movies/AmbientHeader'
+import MarqueeHeader from '@/components/movies/MarqueeHeader'
 import OnThisDay from '@/components/movies/OnThisDay'
 import { AnimatePresence } from 'framer-motion'
 import Loader from '@/components/ui/Loader'
 import NavBack from '@/components/ui/NavBack'
+import { vibeInk } from '@/lib/movie-stub-core'
 
 // ── Stat tile ────────────────────────────────────────────────────────────────
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
@@ -42,10 +43,8 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; la
 // ── Labelled group inside the filter panel ───────────────────────────────────
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
-      <div style={{ fontSize: '9px', letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', fontFamily: 'var(--ff-mono)' }}>
-        {label}
-      </div>
+    <div className="cine-group">
+      <h4>{label}</h4>
       {children}
     </div>
   )
@@ -73,54 +72,23 @@ function FilterDropdown({ label, value, options, onChange }: {
   const active = !!value
 
   return (
-    <div ref={ref} style={{ position: 'relative', flexShrink: 0 }}>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        style={{
-          display: 'flex', alignItems: 'center', gap: '6px',
-          padding: '8px 14px', borderRadius: '100px', cursor: 'pointer',
-          border:      `1px solid ${active ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.1)'}`,
-          background:  active ? 'rgba(184,160,255,0.1)' : 'rgba(255,255,255,0.04)',
-          color:       active ? '#b8a0ff' : 'rgba(255,255,255,0.45)',
-          fontSize:    '10px', fontFamily: 'var(--ff-mono)',
-          letterSpacing: '0.12em', textTransform: 'uppercase',
-          whiteSpace:  'nowrap', transition: 'all 0.18s',
-        }}
-      >
+    <div ref={ref} className="cine-dd">
+      <button type="button" className={`cine-chip${active ? ' is-on' : ''}`} aria-expanded={open} onClick={() => setOpen(o => !o)}>
         {active ? options.find(o => o.key === value)?.label ?? label : label}
         {active
-          ? <X size={11} onClick={e => { e.stopPropagation(); onChange(''); setOpen(false) }} style={{ cursor: 'pointer' }} />
+          ? <X size={11} onClick={e => { e.stopPropagation(); onChange(''); setOpen(false) }} />
           : <ChevronDown size={11} />
         }
       </button>
 
       {open && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200,
-          background: '#141414', border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: '12px', overflow: 'hidden',
-          boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
-          minWidth: '160px', maxHeight: '260px', overflowY: 'auto',
-        }}>
+        <div className="cine-menu">
           {options.map(o => {
             const on = value === o.key
             return (
-              <button key={o.key} type="button"
-                onClick={() => { onChange(on ? '' : o.key); setOpen(false) }}
-                style={{
-                  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '9px 14px', background: on ? 'rgba(184,160,255,0.1)' : 'none',
-                  border: 'none', borderBottom: '1px solid rgba(255,255,255,0.05)',
-                  cursor: 'pointer', textAlign: 'left',
-                  color: on ? '#b8a0ff' : 'rgba(255,255,255,0.7)',
-                  fontSize: '13px', fontFamily: 'var(--ff-body)',
-                }}
-                onMouseEnter={e => { if (!on) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)' }}
-                onMouseLeave={e => { if (!on) (e.currentTarget as HTMLButtonElement).style.background = 'none' }}
-              >
+              <button key={o.key} type="button" aria-pressed={on} onClick={() => { onChange(on ? '' : o.key); setOpen(false) }}>
                 {o.label}
-                {on && <span style={{ fontSize: '10px', color: '#b8a0ff' }}>✓</span>}
+                {on && <span>✓</span>}
               </button>
             )
           })}
@@ -135,14 +103,17 @@ function Skeleton() {
   return (
     <div className="wl-grid">
       {Array.from({ length: 12 }).map((_, i) => (
-        <div key={i} className="gc gc-skel" />
+        <div key={i} className="cine-card cine-skel">
+          <div className="cine-lobby"><div className="cine-poster" /></div>
+          <div className="cine-stub" />
+        </div>
       ))}
     </div>
   )
 }
 
 // ── Calendar Heatmap ──────────────────────────────────────────────────────────
-const INTENSITY_COLORS = ['transparent', 'rgba(130,255,31,0.18)', 'rgba(130,255,31,0.38)', 'rgba(130,255,31,0.62)', 'rgba(130,255,31,0.88)']
+const INTENSITY_COLORS = ['transparent', 'rgba(255,200,97,0.22)', 'rgba(255,200,97,0.42)', 'rgba(255,200,97,0.66)', 'rgba(255,200,97,0.95)']
 
 function CalendarHeatmap({ logs }: { logs: MovieLog[] }) {
   const [tooltip, setTooltip] = useState<{ date: string; count: number; x: number; y: number } | null>(null)
@@ -582,7 +553,7 @@ export default function MoviesPage() {
       <AnimatePresence mode="wait">
         {!loaded && <Loader key="loader" onComplete={() => setLoaded(true)} />}
       </AnimatePresence>
-      <div style={{ minHeight: '100dvh', position: 'relative', isolation: 'isolate', background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
+      <div className="cine">
 
       {/* ── Log-from-watchlist drawer ── */}
       {loggingItem && loggingItem.tmdb_id !== null && (
@@ -635,29 +606,10 @@ export default function MoviesPage() {
       )}
 
       {/* ── Header ── */}
-      <style>{`
-        .wl-header-inner { padding: 14px 24px; }
-        @media (max-width: 640px) {
-          .wl-header-inner    { padding: 12px 16px; }
-          .wl-hero            { padding: 20px 16px 0 !important; }
-          .wl-main            { padding: 14px 16px 60px !important; }
-          .wl-filter-panel    { padding: 14px !important; }
-          .wl-tabs-row        { margin-top: 1.75rem !important; margin-bottom: 14px !important; }
-          /* fade the right edge of rows that scroll sideways so the overflow is obvious */
-          .wl-scroll-fade     { padding-right: 28px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
-        }
-        .wl-filter-panel { animation: wl-panel-in 0.2s ease-out; }
-        @keyframes wl-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .wl-filter-panel { animation: none; } }
-        @keyframes wl-bounce {
-          from { transform: translateY(0);    opacity: 0.35; }
-          to   { transform: translateY(-7px); opacity: 1;    }
-        }
-      `}</style>
       <ScrollNav>
         <div className="wl-header-inner" style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
 
-          <NavBack />
+          <NavBack style={{ font: '700 21px/1 var(--ff-hand), cursive' }} />
 
           {/* Right — actions: plain icons, the same style as the shop's cart icon (22px, no pill, 20px apart) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexShrink: 0 }}>
@@ -667,7 +619,7 @@ export default function MoviesPage() {
             <Link href="/movies/tracker" title="Series Tracker" aria-label="Series tracker" style={navIcon}>
               <Radio size={22} />
             </Link>
-            <Link href="/movies/wrapped" title="Wrapped" aria-label="Wrapped" style={{ ...navIcon, color: '#82ff1f' }}>
+            <Link href="/movies/wrapped" title="Wrapped" aria-label="Wrapped" style={navIcon}>
               <Sparkles size={22} />
             </Link>
             <button
@@ -675,13 +627,12 @@ export default function MoviesPage() {
               title={view === 'later' ? 'Back to log' : 'Watch Later'}
               aria-label={view === 'later' ? 'Back to log' : 'Watch Later'}
               onClick={() => { setView(v => v === 'later' ? 'log' : 'later'); clearFilters(); setFilter('all'); setLogDisplayMode('grid') }}
-              style={{ ...navIcon, color: view === 'later' ? '#b8a0ff' : 'var(--text-primary)' }}
+              style={{ ...navIcon, color: view === 'later' ? '#ffc861' : 'var(--text-primary)' }}
             >
               <Bookmark size={22} fill={view === 'later' ? 'currentColor' : 'none'} />
-              {watchlist.length > 0 && <span style={navBadge}>{watchlist.length > 99 ? '99+' : watchlist.length}</span>}
             </button>
             {isAdmin && (
-              <Link href="/admin?tab=movies" title="Log a film" aria-label="Log a film" style={{ ...navIcon, color: '#b8a0ff' }}>
+              <Link href="/admin?tab=movies" title="Log a film" aria-label="Log a film" style={{ ...navIcon, color: '#ffc861' }}>
                 <Clapperboard size={22} />
               </Link>
             )}
@@ -690,64 +641,44 @@ export default function MoviesPage() {
         </div>
       </ScrollNav>
 
-      <AmbientHeader logs={logs} />
+      <MarqueeHeader
+        kicker={view === 'later' ? 'COMING SOON' : 'NOW SHOWING'}
+        title={view === 'later' ? 'Watch Later' : 'Watchlog'}
+        line={view === 'later'
+          ? `${watchlist.length} saved for another night`
+          : movieTotal > 0 ? `${movieTotal} films, and how they felt` : 'every film, and how it felt'}
+      />
 
       <TiltToggle />
       <NowWatching />
       <OnThisDay />
 
       {/* ── Filters + Grid ── */}
-      <main className="wl-main" style={{ maxWidth: '1280px', margin: '0 auto', padding: '28px 24px 60px' }}>
+      <main className="wl-main">
 
         {view === 'later' ? (
           /* ── Watch Later view ── */
           <>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-              <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-                {watchlist.length} {watchlist.length === 1 ? 'item' : 'items'} saved
-              </div>
-            </div>
-
             {/* ── Add to Later search (admin only) ── */}
             {isAdmin && (
               <div style={{ marginBottom: '28px', position: 'relative' }}>
                 {/* Type toggle + search row */}
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                  {(['movie', 'series'] as const).map(t => {
-                    const on = wlType === t
-                    return (
-                      <button key={t} type="button" onClick={() => { setWlType(t); setWlResults([]) }}
-                        style={{
-                          padding: '6px 14px', borderRadius: '100px', cursor: 'pointer',
-                          border: `1px solid ${on ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.08)'}`,
-                          background: on ? 'rgba(184,160,255,0.12)' : 'transparent',
-                          color: on ? '#b8a0ff' : 'rgba(255,255,255,0.35)',
-                          fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase',
-                          fontFamily: 'var(--ff-mono)', transition: 'all 0.18s',
-                        }}>
-                        {t}
-                      </button>
-                    )
-                  })}
+                <div className="cine-toggle">
+                  {(['movie', 'series'] as const).map(t => (
+                    <button key={t} type="button" className="wlb-chip" aria-pressed={wlType === t} onClick={() => { setWlType(t); setWlResults([]) }}>
+                      {t === 'movie' ? 'Movie' : 'Series'}
+                    </button>
+                  ))}
                 </div>
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                  <Search size={13} style={{ position: 'absolute', left: '12px', color: 'rgba(255,255,255,0.28)', pointerEvents: 'none' }} />
+                <div className="cine-input">
+                  <Search size={14} aria-hidden="true" />
                   <input
                     value={wlQuery}
                     onChange={e => setWlQuery(e.target.value)}
                     placeholder={`Search ${wlType === 'movie' ? 'movies' : 'TV shows'} to add…`}
-                    style={{
-                      width: '100%', padding: '10px 36px',
-                      background: 'rgba(255,255,255,0.04)',
-                      border: `1px solid ${wlQuery ? 'rgba(184,160,255,0.35)' : 'rgba(255,255,255,0.1)'}`,
-                      borderRadius: '12px', color: '#fff',
-                      fontSize: '14px', fontFamily: 'var(--ff-body)',
-                      outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.2s',
-                    }}
                   />
                   {wlQuery && (
-                    <button onClick={() => { setWlQuery(''); setWlResults([]) }}
-                      style={{ position: 'absolute', right: '10px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', padding: '4px', display: 'flex' }}>
+                    <button type="button" aria-label="Clear search" onClick={() => { setWlQuery(''); setWlResults([]) }}>
                       <X size={13} />
                     </button>
                   )}
@@ -757,7 +688,7 @@ export default function MoviesPage() {
                 {wlResults.length > 0 && (
                   <div style={{
                     position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 50,
-                    background: '#141414', border: '1px solid rgba(255,255,255,0.1)',
+                    background: '#241014', border: '1px solid rgba(255,200,97,0.3)',
                     borderRadius: '12px', overflow: 'hidden',
                     boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
                     maxHeight: '320px', overflowY: 'auto',
@@ -791,17 +722,17 @@ export default function MoviesPage() {
                             title={saved ? 'Saved' : 'Add to Watch Later'}
                             style={{
                               flexShrink: 0, padding: '10px 16px',
-                              background: saved ? 'rgba(184,160,255,0.1)' : 'none',
+                              background: saved ? 'rgba(255,200,97,0.12)' : 'none',
                               border: 'none', cursor: saved || saving ? 'default' : 'pointer',
-                              color: saved ? '#b8a0ff' : 'rgba(255,255,255,0.35)',
+                              color: saved ? '#ffc861' : 'rgba(255,255,255,0.45)',
                               display: 'flex', alignItems: 'center', gap: '5px',
                               fontSize: '11px', fontFamily: 'var(--ff-mono)',
                               letterSpacing: '0.08em', transition: 'all 0.15s',
                             }}
-                            onMouseEnter={e => { if (!saved && !saving) (e.currentTarget as HTMLButtonElement).style.color = '#b8a0ff' }}
+                            onMouseEnter={e => { if (!saved && !saving) (e.currentTarget as HTMLButtonElement).style.color = '#ffc861' }}
                             onMouseLeave={e => { if (!saved && !saving) (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.35)' }}
                           >
-                            <Bookmark size={13} fill={saved ? '#b8a0ff' : 'none'} />
+                            <Bookmark size={13} fill={saved ? '#ffc861' : 'none'} />
                             {saving ? 'Saving…' : saved ? 'Saved' : 'Save'}
                           </button>
                         </div>
@@ -815,7 +746,7 @@ export default function MoviesPage() {
             {watchlistLoad ? (
               <Skeleton />
             ) : watchlist.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '14px' }}>
+              <div className="cine-empty">
                 Nothing saved yet. Hit the bookmark icon on any title from Log Entry search.
               </div>
             ) : (
@@ -832,25 +763,12 @@ export default function MoviesPage() {
           /* ── Watchlog view ── */
           <>
             {/* Search + filter button */}
-            <div className="wl-search" style={{ display: 'flex', gap: '10px', alignItems: 'stretch', marginBottom: filtersOpen ? '12px' : '20px' }}>
-              <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-                <Search size={14} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.28)', pointerEvents: 'none' }} />
-                <input
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder="Search titles…"
-                  style={{
-                    width: '100%', padding: '10px 38px',
-                    background: 'rgba(255,255,255,0.04)',
-                    border: `1px solid ${search ? 'rgba(184,160,255,0.35)' : 'rgba(255,255,255,0.1)'}`,
-                    borderRadius: '12px', color: '#fff',
-                    fontSize: '14px', fontFamily: 'var(--ff-body)',
-                    outline: 'none', boxSizing: 'border-box',
-                    transition: 'border-color 0.2s',
-                  }}
-                />
+            <div className="cine-search">
+              <div className="cine-input">
+                <Search size={14} aria-hidden="true" />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search titles…" />
                 {search && (
-                  <button onClick={() => setSearch('')} aria-label="Clear search" style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', padding: '4px', display: 'flex' }}>
+                  <button type="button" onClick={() => setSearch('')} aria-label="Clear search">
                     <X size={13} />
                   </button>
                 )}
@@ -858,135 +776,73 @@ export default function MoviesPage() {
 
               <button
                 type="button"
-                aria-label="Filters"
+                className={`cine-filter${filtersOpen || activeFilterCount ? ' is-on' : ''}`}
                 aria-expanded={filtersOpen}
                 aria-controls="wl-filter-panel"
-                title="Filters"
                 onClick={() => setFiltersOpen(o => !o)}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-                  padding: '0 16px', borderRadius: '12px', cursor: 'pointer', flexShrink: 0,
-                  border:     `1px solid ${filtersOpen || activeFilterCount ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.1)'}`,
-                  background: filtersOpen || activeFilterCount ? 'rgba(184,160,255,0.12)' : 'rgba(255,255,255,0.04)',
-                  color:      filtersOpen || activeFilterCount ? '#b8a0ff' : 'rgba(255,255,255,0.5)',
-                  transition: 'all 0.18s',
-                }}
               >
-                <SlidersHorizontal size={15} />
-                {activeFilterCount > 0 && (
-                  <span style={{ fontSize: '10px', fontFamily: 'var(--ff-mono)', background: 'rgba(184,160,255,0.25)', borderRadius: '100px', padding: '1px 7px', lineHeight: 1.6 }}>
-                    {activeFilterCount}
-                  </span>
-                )}
+                <SlidersHorizontal size={14} aria-hidden="true" />
+                filters
+                {activeFilterCount > 0 && <b>{activeFilterCount}</b>}
               </button>
             </div>
 
             {/* Filter panel */}
             {filtersOpen && (
-              <div id="wl-filter-panel" className="wl-filter-panel" style={{
-                marginBottom: '20px', padding: '18px', borderRadius: '16px',
-                border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.025)',
-                display: 'flex', flexDirection: 'column', gap: '20px',
-              }}>
-                <FilterGroup label="Mood">
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {VIBES.map(v => {
-                      const on = vibeFilter === v.key
-                      return (
-                        <button key={v.key} type="button"
-                          onClick={() => setVibeFilter(on ? '' : v.key)}
-                          style={{
-                            display: 'flex', alignItems: 'center', gap: '5px',
-                            padding: '7px 13px', borderRadius: '100px', cursor: 'pointer',
-                            border:      `1px solid ${on ? v.color + '66' : 'rgba(255,255,255,0.08)'}`,
-                            background:  on ? v.color + '18' : 'transparent',
-                            color:       on ? v.color : 'rgba(255,255,255,0.45)',
-                            fontSize:    '12px', fontFamily: 'var(--ff-body)',
-                            whiteSpace:  'nowrap', transition: 'all 0.18s',
-                          }}>
-                          <span style={{ fontSize: '13px' }}>{v.emoji}</span>
-                          {v.label}
-                        </button>
-                      )
-                    })}
+              <div id="wl-filter-panel" className="cine-panel">
+                <FilterGroup label="how did it feel?">
+                  <div className="cine-chips">
+                    {VIBES.map(v => (
+                      <button key={v.key} type="button" className={`cine-chip${vibeFilter === v.key ? ' is-on' : ''}`} aria-pressed={vibeFilter === v.key}
+                        style={{ '--chip': vibeInk(v.key) } as React.CSSProperties}
+                        onClick={() => setVibeFilter(vibeFilter === v.key ? '' : v.key)}>
+                        <span aria-hidden="true">{v.emoji}</span>
+                        {v.label}
+                      </button>
+                    ))}
                   </div>
                 </FilterGroup>
 
-                <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                  <FilterGroup label="Refine">
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                      <FilterDropdown label="Year"  value={yearFilter}  options={availableYears}  onChange={setYearFilter}  />
-                      <FilterDropdown label="Genre" value={genreFilter} options={availableGenres} onChange={setGenreFilter} />
-                    </div>
-                  </FilterGroup>
-
-                  <FilterGroup label="View">
-                    <div style={{ display: 'flex', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', alignSelf: 'flex-start' }}>
-                      {([
-                        { mode: 'grid'     as const, icon: <LayoutGrid   size={12} />, label: 'Grid'     },
-                        { mode: 'calendar' as const, icon: <CalendarDays size={12} />, label: 'Calendar' },
-                      ] as const).map(({ mode, icon, label }) => {
-                        const on = logDisplayMode === mode
-                        return (
-                          <button key={mode} type="button" onClick={() => setLogDisplayMode(mode)}
-                            style={{
-                              display: 'flex', alignItems: 'center', gap: '6px',
-                              padding: '8px 14px', cursor: 'pointer',
-                              background: on ? 'rgba(184,160,255,0.12)' : 'transparent',
-                              border: 'none', borderRight: mode === 'grid' ? '1px solid rgba(255,255,255,0.1)' : 'none',
-                              color: on ? '#b8a0ff' : 'rgba(255,255,255,0.4)',
-                              fontSize: '11px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.08em',
-                              transition: 'all 0.18s',
-                            }}>
-                            {icon}
-                            {label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </FilterGroup>
-                </div>
-
-                {hasFilters && (
-                  <button type="button" onClick={clearFilters}
-                    style={{
-                      alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '5px',
-                      padding: '7px 13px', borderRadius: '100px', cursor: 'pointer',
-                      border: '1px solid rgba(224,80,80,0.3)', background: 'rgba(224,80,80,0.08)',
-                      color: '#e06060', fontSize: '12px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
-                    }}>
-                    <X size={11} /> Clear all
-                  </button>
-                )}
+                <FilterGroup label="narrow it down">
+                  <div className="cine-chips">
+                    <FilterDropdown label="Year"  value={yearFilter}  options={availableYears}  onChange={setYearFilter}  />
+                    <FilterDropdown label="Genre" value={genreFilter} options={availableGenres} onChange={setGenreFilter} />
+                    {([
+                      { mode: 'grid'     as const, icon: <LayoutGrid   size={12} />, label: 'Grid'     },
+                      { mode: 'calendar' as const, icon: <CalendarDays size={12} />, label: 'Calendar' },
+                    ] as const).map(({ mode, icon, label }) => (
+                      <button key={mode} type="button" className={`cine-chip${logDisplayMode === mode ? ' is-on' : ''}`} aria-pressed={logDisplayMode === mode}
+                        onClick={() => setLogDisplayMode(mode)}>
+                        {icon}
+                        {label}
+                      </button>
+                    ))}
+                    {hasFilters && (
+                      <button type="button" className="cine-chip cine-clear" onClick={clearFilters}>
+                        <X size={11} /> Clear all
+                      </button>
+                    )}
+                  </div>
+                </FilterGroup>
               </div>
             )}
 
-            {/* Type tabs + entry count */}
-            <div className="wl-tabs-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', marginTop: '4rem' }}>
-              <FilterTabs active={filter} counts={counts} onChange={setFilter} />
-              {/* {!loading && (
-                <span style={{ fontSize: '11px', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', flexShrink: 0 }}>
-                  {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
-                </span>
-              )} */}
-            </div>
+            {/* Type tabs */}
+            <FilterTabs active={filter} counts={counts} onChange={setFilter} />
 
             {loading ? (
               <Skeleton />
             ) : logDisplayMode === 'calendar' ? (
-              <div style={{
-                background: 'var(--surface)', border: '1px solid var(--border-card)',
-                borderRadius: '16px', padding: '24px',
-              }}>
+              <div className="cine-calendar">
                 <CalendarHeatmap logs={filtered} />
               </div>
             ) : filtered.length === 0 && hasFilters && (hasMore || loadingMore) ? (
               /* Filters only see entries loaded so far, and more pages are still arriving — don't call it empty yet */
-              <div role="status" style={{ textAlign: 'center', padding: '80px 0', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '13px', letterSpacing: '0.1em' }}>
+              <div role="status" className="cine-empty">
                 Searching your log… {logs.length} of {total}
               </div>
             ) : filtered.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '14px' }}>
+              <div className="cine-empty">
                 {hasFilters ? 'No results. Try different filters.' : 'Nothing logged yet.'}
               </div>
             ) : (
@@ -1008,8 +864,8 @@ export default function MoviesPage() {
               {[0, 1, 2].map(i => (
                 <div key={i} style={{
                   width: '7px', height: '7px', borderRadius: '50%',
-                  background: 'rgba(184,160,255,0.7)',
-                  animation: `wl-bounce 0.75s ease-in-out ${i * 0.18}s infinite alternate`,
+                  background: 'rgba(255,200,97,0.8)',
+                  animation: `cine-bounce 0.75s ease-in-out ${i * 0.18}s infinite alternate`,
                 }} />
               ))}
             </div>

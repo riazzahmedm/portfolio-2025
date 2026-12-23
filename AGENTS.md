@@ -38,6 +38,7 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 ## UI conventions
 
 - **Dark by default.** Tokens are in `app/globals.css` (`--bg #050505`, `--lime #82ff1f`, `--lavender #b8a0ff`, `--red #e02020`). Movies and Been there use lavender as their accent; the blog is lime but each post can carry its own colour.
+- **Handmade redesign, in progress:** each section takes the world of its object on the hub desk, with `--ff-hand` / `--ff-hand-bold` headings and the hand-drawn cursor. Done: the hub and every watchlog screen (a cinema: `app/movies/cinema.css`, imported by `app/movies/layout.tsx`, everything under `.cine` or `.cine-overlay`; marquee titles use `--ff-marquee`, Limelight). Every other screen still follows the rules below until it is redone.
 - **Fonts** (set in `app/layout.tsx`): `--ff-display` Oswald, `--ff-body` Space Grotesk, `--ff-mono` Space Mono, `--ff-serif` Playfair Display, `--ff-art` Syne. Titles are uppercase Oswald, labels are small mono caps, taglines are italic serif.
 - **Section pages** open with the `NavBack` / `ScrollNav` bar (icons are bare 22px `navIcon`s, with a small `navBadge` for counts), then a header (the Watchlog's, or `components/ui/PageHeader.tsx`), then a search bar plus a Filters button that opens a panel.
 - **Card actions** (edit, delete, share) are round `gc-btn` buttons that appear on hover with a mouse and on tap on touch screens (`useTapReveal`). Destructive actions go through `ConfirmModal`. Use `sonner` toasts for results.

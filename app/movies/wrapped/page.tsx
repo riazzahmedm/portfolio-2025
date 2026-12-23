@@ -7,6 +7,7 @@ import type { MovieLog, FavoritePerson } from '@/lib/movies.types'
 import { VIBES, PLATFORMS, DRAWS } from '@/lib/movies.types'
 import ScrollNav from '@/components/ui/ScrollNav'
 import NavBack from '@/components/ui/NavBack'
+import MarqueeHeader from '@/components/movies/MarqueeHeader'
 
 // ── Animation hooks ───────────────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ const GENRE_COLORS: Record<string, string> = {
   Western:    '#d97706', War:      '#9ca3af', History: '#ca8a04',
 }
 
-function genreColor(g: string) { return GENRE_COLORS[g] ?? '#b8a0ff' }
+function genreColor(g: string) { return GENRE_COLORS[g] ?? '#ffc861' }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -130,7 +131,7 @@ function BigNumber({ value, label, sub }: { value: string | number; label?: stri
       <div style={{
         fontFamily: 'var(--ff-display)', fontWeight: 400, letterSpacing: '-0.02em',
         fontSize: 'clamp(4rem, 18vw, 9rem)', lineHeight: 1,
-        background: 'linear-gradient(135deg, #fff 0%, rgba(184,160,255,0.9) 60%, rgba(130,255,31,0.7) 100%)',
+        background: 'linear-gradient(135deg, #fff 0%, rgba(255,200,97,0.9) 60%, rgba(226,114,91,0.7) 100%)',
         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
       } as React.CSSProperties}>
         {value}
@@ -149,7 +150,7 @@ function BigNumber({ value, label, sub }: { value: string | number; label?: stri
   )
 }
 
-function BarRow({ label, value, max, color = '#b8a0ff', emoji, rank, animate = false, staggerIndex = 0 }: {
+function BarRow({ label, value, max, color = '#ffc861', emoji, rank, animate = false, staggerIndex = 0 }: {
   label:        string
   value:        number
   max:          number
@@ -896,7 +897,7 @@ export default function WrappedPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100dvh', background: 'var(--bg)' }}>
+      <div className="cine cine-room">
         <style>{`.msk{background:rgba(255,255,255,0.07);border-radius:8px;animation:pulse 1.6s ease-in-out infinite}`}</style>
         {/* Sticky header */}
         <ScrollNav style={{ padding: '14px 24px' }}>
@@ -947,7 +948,7 @@ export default function WrappedPage() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
+    <div className="cine cine-room">
       <style>{`
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(20px); }
@@ -963,10 +964,10 @@ export default function WrappedPage() {
       {/* ── Header ── */}
       <ScrollNav style={{ padding: '14px 24px' }}>
         <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-          <NavBack />
+          <NavBack style={{ font: '700 21px/1 var(--ff-hand), cursive' }} />
 
           {stats && isAdmin && (
-            <button type="button" onClick={() => setShareOpen(true)} title="Share" aria-label="Share" style={{ ...navIcon, color: '#b8a0ff' }}>
+            <button type="button" onClick={() => setShareOpen(true)} title="Share" aria-label="Share" style={{ ...navIcon, color: '#ffc861' }}>
               <Share2 size={NAV_ICON_SIZE} />
             </button>
           )}
@@ -979,9 +980,9 @@ export default function WrappedPage() {
                 return (
                   <button key={y} onClick={() => setYearScope(y)} style={{
                     padding: '5px 13px', borderRadius: '100px', cursor: 'pointer',
-                    border: `1px solid ${on ? 'rgba(184,160,255,0.45)' : 'rgba(255,255,255,0.08)'}`,
-                    background: on ? 'rgba(184,160,255,0.12)' : 'transparent',
-                    color: on ? '#b8a0ff' : 'rgba(255,255,255,0.4)',
+                    border: `1px solid ${on ? 'rgba(255,200,97,0.45)' : 'rgba(255,255,255,0.08)'}`,
+                    background: on ? 'rgba(255,200,97,0.12)' : 'transparent',
+                    color: on ? '#ffc861' : 'rgba(255,255,255,0.4)',
                     fontSize: '11px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
                     textTransform: 'uppercase', flexShrink: 0, transition: 'all 0.18s',
                   }}>
@@ -994,9 +995,9 @@ export default function WrappedPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', scrollbarWidth: 'none' } as React.CSSProperties}>
                 <button onClick={() => setMonthScope('all')} style={{
                   padding: '4px 11px', borderRadius: '100px', cursor: 'pointer',
-                  border: `1px solid ${monthScope === 'all' ? 'rgba(130,255,31,0.45)' : 'rgba(255,255,255,0.06)'}`,
-                  background: monthScope === 'all' ? 'rgba(130,255,31,0.1)' : 'transparent',
-                  color: monthScope === 'all' ? '#82ff1f' : 'rgba(255,255,255,0.3)',
+                  border: `1px solid ${monthScope === 'all' ? 'rgba(226,114,91,0.45)' : 'rgba(255,255,255,0.06)'}`,
+                  background: monthScope === 'all' ? 'rgba(226,114,91,0.1)' : 'transparent',
+                  color: monthScope === 'all' ? '#e2725b' : 'rgba(255,255,255,0.3)',
                   fontSize: '10px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
                   textTransform: 'uppercase', flexShrink: 0, transition: 'all 0.18s',
                 }}>All</button>
@@ -1005,9 +1006,9 @@ export default function WrappedPage() {
                   return (
                     <button key={m} onClick={() => setMonthScope(m)} style={{
                       padding: '4px 11px', borderRadius: '100px', cursor: 'pointer',
-                      border: `1px solid ${on ? 'rgba(130,255,31,0.45)' : 'rgba(255,255,255,0.06)'}`,
-                      background: on ? 'rgba(130,255,31,0.1)' : 'transparent',
-                      color: on ? '#82ff1f' : 'rgba(255,255,255,0.3)',
+                      border: `1px solid ${on ? 'rgba(226,114,91,0.45)' : 'rgba(255,255,255,0.06)'}`,
+                      background: on ? 'rgba(226,114,91,0.1)' : 'transparent',
+                      color: on ? '#e2725b' : 'rgba(255,255,255,0.3)',
                       fontSize: '10px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
                       textTransform: 'uppercase', flexShrink: 0, transition: 'all 0.18s',
                     }}>
@@ -1021,20 +1022,22 @@ export default function WrappedPage() {
         </div>
       </ScrollNav>
 
+      <MarqueeHeader kicker="AWARDS NIGHT" title="Wrapped" line="the numbers behind the tickets" />
+
       <div style={{ maxWidth: '800px', margin: '0 auto', padding: '0 24px 100px' }}>
 
         {/* ── Hero ── */}
-        <section style={{ padding: '72px 0 64px', textAlign: 'center' }}>
-          <h1 style={{
+        <section style={{ padding: '52px 0 64px', textAlign: 'center' }}>
+          <h2 style={{
             margin: '0 0 40px', fontWeight: 400,
             fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.32em',
-            textTransform: 'uppercase', color: '#b8a0ff',
+            textTransform: 'uppercase', color: '#ffc861',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
           }}>
-            <span style={{ width: '28px', height: '1px', background: '#b8a0ff', display: 'inline-block' }} />
+            <span style={{ width: '28px', height: '1px', background: '#ffc861', display: 'inline-block' }} />
             {yearScope === 'all' ? 'Your Archive' : monthScope === 'all' ? `Your ${yearScope} Wrapped` : `${MONTHS[Number(monthScope) - 1]} ${yearScope}`}
-            <span style={{ width: '28px', height: '1px', background: '#b8a0ff', display: 'inline-block' }} />
-          </h1>
+            <span style={{ width: '28px', height: '1px', background: '#ffc861', display: 'inline-block' }} />
+          </h2>
 
           {stats ? (
             <BigNumber
@@ -1070,7 +1073,7 @@ export default function WrappedPage() {
                     borderRadius: '16px',
                     animation: `popIn 0.5s ease ${200 + i * 80}ms both`,
                   }}>
-                    <div style={{ color: '#b8a0ff' }}>{s.icon}</div>
+                    <div style={{ color: '#ffc861' }}>{s.icon}</div>
                     <div style={{ fontFamily: 'var(--ff-display)', fontSize: '28px', fontWeight: 400, letterSpacing: '-0.02em', color: '#fff' }}>
                       {s.value}
                     </div>
@@ -1124,7 +1127,7 @@ export default function WrappedPage() {
                         }}>
                           <span style={{
                             fontFamily: 'var(--ff-display)', fontSize: '28px', fontWeight: 400,
-                            letterSpacing: '-0.01em', color: i === 0 ? '#82ff1f' : '#b8a0ff',
+                            letterSpacing: '-0.01em', color: i === 0 ? '#e2725b' : '#ffc861',
                             lineHeight: 1, flexShrink: 0,
                           }}>
                             {t.value.toLocaleString()}
@@ -1154,9 +1157,9 @@ export default function WrappedPage() {
                 return (
                   <button key={f} onClick={() => setSectionFilter(f)} style={{
                     padding: '5px 14px', borderRadius: '100px', cursor: 'pointer',
-                    border: `1px solid ${on ? 'rgba(130,255,31,0.5)' : 'rgba(255,255,255,0.08)'}`,
-                    background: on ? 'rgba(130,255,31,0.1)' : 'transparent',
-                    color: on ? '#82ff1f' : 'rgba(255,255,255,0.35)',
+                    border: `1px solid ${on ? 'rgba(226,114,91,0.5)' : 'rgba(255,255,255,0.08)'}`,
+                    background: on ? 'rgba(226,114,91,0.1)' : 'transparent',
+                    color: on ? '#e2725b' : 'rgba(255,255,255,0.35)',
                     fontSize: '11px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
                     textTransform: 'uppercase', transition: 'all 0.18s',
                   }}>
@@ -1344,14 +1347,14 @@ export default function WrappedPage() {
                     return (
                       <div style={{
                         padding: '40px 32px',
-                        background: 'linear-gradient(135deg, rgba(184,160,255,0.06) 0%, transparent 100%)',
+                        background: 'linear-gradient(135deg, rgba(255,200,97,0.06) 0%, transparent 100%)',
                         display: 'flex', alignItems: 'center', gap: '24px',
                         borderBottom: stats.topPeople.length > 1 ? '1px solid rgba(255,255,255,0.06)' : undefined,
                       }}>
                         <div style={{
                           width: '80px', height: '80px', borderRadius: '50%',
                           overflow: 'hidden', flexShrink: 0,
-                          border: '2px solid rgba(184,160,255,0.35)',
+                          border: '2px solid rgba(255,200,97,0.35)',
                           background: '#0a0a0a',
                         }}>
                           {person.profile_url
@@ -1367,7 +1370,7 @@ export default function WrappedPage() {
                           <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.35)', marginTop: '4px', letterSpacing: '0.1em' }}>
                             {person.role}
                           </div>
-                          <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: '#b8a0ff', marginTop: '8px', letterSpacing: '0.12em' }}>
+                          <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: '#ffc861', marginTop: '8px', letterSpacing: '0.12em' }}>
                             appeared in {cnt} {cnt === 1 ? 'entry' : 'entries'}
                           </div>
                         </div>
@@ -1412,7 +1415,7 @@ export default function WrappedPage() {
                   {/* Peak month callout */}
                   {stats.peakMonth[0] && (
                     <div style={{ marginBottom: '32px', display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-                      <span style={{ fontFamily: 'var(--ff-display)', fontSize: '42px', fontWeight: 400, letterSpacing: '-0.01em', color: '#82ff1f', lineHeight: 1 }}>
+                      <span style={{ fontFamily: 'var(--ff-display)', fontSize: '42px', fontWeight: 400, letterSpacing: '-0.01em', color: '#e2725b', lineHeight: 1 }}>
                         {MONTHS[Number(stats.peakMonth[0].slice(5, 7)) - 1]}
                       </span>
                       <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)' }}>
@@ -1433,7 +1436,7 @@ export default function WrappedPage() {
                           label={label.trim()}
                           value={cnt}
                           max={stats.peakMonth[1]}
-                          color={isPeak ? '#82ff1f' : 'rgba(184,160,255,0.5)'}
+                          color={isPeak ? '#e2725b' : 'rgba(255,200,97,0.5)'}
                           animate={timelineVisible}
                           staggerIndex={i}
                         />
@@ -1457,7 +1460,7 @@ export default function WrappedPage() {
                     const peak = [...stats.dayOfWeekCounts].sort((a, b) => b.count - a.count)[0]
                     return (
                       <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-                        <span style={{ fontFamily: 'var(--ff-display)', fontSize: '42px', fontWeight: 400, letterSpacing: '-0.01em', color: '#82ff1f', lineHeight: 1 }}>
+                        <span style={{ fontFamily: 'var(--ff-display)', fontSize: '42px', fontWeight: 400, letterSpacing: '-0.01em', color: '#e2725b', lineHeight: 1 }}>
                           {peak.label}
                         </span>
                         <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)' }}>
@@ -1474,11 +1477,11 @@ export default function WrappedPage() {
                       const isPeak = day.count === maxCount
                       return (
                         <div key={day.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', height: '100%', justifyContent: 'flex-end' }}>
-                          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '9px', color: isPeak ? '#82ff1f' : 'rgba(255,255,255,0.2)' }}>
+                          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '9px', color: isPeak ? '#e2725b' : 'rgba(255,255,255,0.2)' }}>
                             {day.count}
                           </span>
-                          <div style={{ width: '100%', borderRadius: '4px 4px 0 0', background: isPeak ? '#82ff1f' : 'rgba(184,160,255,0.35)', height: `${pct}%`, minHeight: day.count > 0 ? '4px' : '0', transition: `height 0.8s cubic-bezier(0.4,0,0.2,1) ${i * 60}ms` }} />
-                          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', color: isPeak ? '#82ff1f' : 'rgba(255,255,255,0.3)', letterSpacing: '0.06em' }}>
+                          <div style={{ width: '100%', borderRadius: '4px 4px 0 0', background: isPeak ? '#e2725b' : 'rgba(255,200,97,0.35)', height: `${pct}%`, minHeight: day.count > 0 ? '4px' : '0', transition: `height 0.8s cubic-bezier(0.4,0,0.2,1) ${i * 60}ms` }} />
+                          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', color: isPeak ? '#e2725b' : 'rgba(255,255,255,0.3)', letterSpacing: '0.06em' }}>
                             {day.label}
                           </span>
                         </div>
@@ -1502,7 +1505,7 @@ export default function WrappedPage() {
                     const maxCnt = stats.decadeCounts[0]?.[1] ?? 1
                     const current = new Date().getFullYear()
                     const isThisDecade = decade !== 'Pre‑70s' && Math.floor(current / 10) * 10 === Number(decade.replace('s', ''))
-                    const color = isThisDecade ? '#82ff1f' : `hsl(${260 + i * 15}, 60%, 70%)`
+                    const color = isThisDecade ? '#e2725b' : `hsl(${260 + i * 15}, 60%, 70%)`
                     return (
                       <BarRow
                         key={decade}
@@ -1582,7 +1585,7 @@ export default function WrappedPage() {
                               </span>
                             </div>
                             <div style={{ height: '3px', borderRadius: '2px', background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
-                              <div style={{ height: '100%', width: `${platformVisible ? pct : 0}%`, borderRadius: '2px', background: 'rgba(184,160,255,0.7)', transition: `width 0.9s cubic-bezier(0.4,0,0.2,1) ${i * 80 + 100}ms` }} />
+                              <div style={{ height: '100%', width: `${platformVisible ? pct : 0}%`, borderRadius: '2px', background: 'rgba(255,200,97,0.7)', transition: `width 0.9s cubic-bezier(0.4,0,0.2,1) ${i * 80 + 100}ms` }} />
                             </div>
                           </div>
                         </div>
@@ -1612,7 +1615,7 @@ export default function WrappedPage() {
                         label={draw?.label ?? key}
                         value={cnt}
                         max={stats.drawCounts[0][1]}
-                        color={i === 0 ? '#82ff1f' : 'rgba(130,255,31,0.45)'}
+                        color={i === 0 ? '#e2725b' : 'rgba(226,114,91,0.45)'}
                         animate={drawsVisible}
                         staggerIndex={i}
                       />
@@ -1634,7 +1637,7 @@ export default function WrappedPage() {
                     <div key={name} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       padding: '16px 28px',
-                      background: i === 0 ? 'rgba(130,255,31,0.05)' : 'var(--surface)',
+                      background: i === 0 ? 'rgba(226,114,91,0.05)' : 'var(--surface)',
                       borderBottom: i < stats.topActors.length - 1 ? '1px solid rgba(255,255,255,0.04)' : undefined,
                       animation: `fadeUp 0.45s ease ${i * 70}ms both`,
                     }}>
@@ -1645,11 +1648,11 @@ export default function WrappedPage() {
                         {/* Initials avatar */}
                         <div style={{
                           width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
-                          background: i === 0 ? 'rgba(130,255,31,0.12)' : 'rgba(255,255,255,0.04)',
-                          border: `1px solid ${i === 0 ? 'rgba(130,255,31,0.3)' : 'rgba(255,255,255,0.08)'}`,
+                          background: i === 0 ? 'rgba(226,114,91,0.12)' : 'rgba(255,255,255,0.04)',
+                          border: `1px solid ${i === 0 ? 'rgba(226,114,91,0.3)' : 'rgba(255,255,255,0.08)'}`,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.05em',
-                          color: i === 0 ? '#82ff1f' : 'rgba(255,255,255,0.3)',
+                          color: i === 0 ? '#e2725b' : 'rgba(255,255,255,0.3)',
                           fontWeight: 600,
                         }}>
                           {name.split(' ').map(w => w[0]).slice(0, 2).join('')}
@@ -1662,7 +1665,7 @@ export default function WrappedPage() {
                           {name}
                         </div>
                       </div>
-                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: i === 0 ? '#82ff1f' : 'rgba(255,255,255,0.25)' }}>
+                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: i === 0 ? '#e2725b' : 'rgba(255,255,255,0.25)' }}>
                         {cnt} {cnt === 1 ? 'film' : 'films'}
                       </div>
                     </div>
@@ -1683,7 +1686,7 @@ export default function WrappedPage() {
                     <div key={name} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       padding: '18px 28px',
-                      background: i === 0 ? 'rgba(184,160,255,0.06)' : 'var(--surface)',
+                      background: i === 0 ? 'rgba(255,200,97,0.06)' : 'var(--surface)',
                       borderBottom: i < stats.topDirectors.length - 1 ? '1px solid rgba(255,255,255,0.04)' : undefined,
                       animation: `fadeUp 0.45s ease ${i * 70}ms both`,
                     }}>
@@ -1695,7 +1698,7 @@ export default function WrappedPage() {
                           {name}
                         </div>
                       </div>
-                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: i === 0 ? '#b8a0ff' : 'rgba(255,255,255,0.25)' }}>
+                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: i === 0 ? '#ffc861' : 'rgba(255,255,255,0.25)' }}>
                         {cnt} {cnt === 1 ? 'film' : 'films'}
                       </div>
                     </div>
@@ -1719,7 +1722,7 @@ export default function WrappedPage() {
               <div style={{
                 fontFamily: 'var(--ff-display)', fontWeight: 400,
                 fontSize: 'clamp(2.5rem, 10vw, 5rem)', letterSpacing: '0.1em', textTransform: 'uppercase',
-                background: 'linear-gradient(135deg, rgba(184,160,255,0.4) 0%, rgba(130,255,31,0.3) 100%)',
+                background: 'linear-gradient(135deg, rgba(255,200,97,0.4) 0%, rgba(226,114,91,0.3) 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                 lineHeight: 1,
               } as React.CSSProperties}>

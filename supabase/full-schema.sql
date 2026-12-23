@@ -104,6 +104,9 @@ create table if not exists public.logs (
 
   created_at      timestamptz default now()
 );
+-- what stood out after watching (added later, so existing projects need this line run once)
+alter table public.logs add column if not exists standouts text[] default '{}';
+
 create index if not exists logs_place_idx on public.logs (place_id);
 create index if not exists logs_watched_on_idx on public.logs (watched_on desc);
 create index if not exists logs_tmdb_idx on public.logs (tmdb_id);

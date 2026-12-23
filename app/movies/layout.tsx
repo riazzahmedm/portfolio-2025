@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import './cinema.css'
 
 export const metadata: Metadata = {
   title: 'Watched — Riaz Ahmed',

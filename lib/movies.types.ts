@@ -45,10 +45,25 @@ export const DRAWS = [
   { key: 'visuals',        label: 'The Visuals',       emoji: '📷' },
   { key: 'hype',           label: 'The Hype',          emoji: '🔥' },
   { key: 'recommendation', label: 'A Recommendation',  emoji: '💬' },
-  { key: 'awards',         label: 'Award Buzz',        emoji: '🏅' },
   { key: 'binge',          label: 'Binge Session',     emoji: '🍿' },
   { key: 'nostalgia',      label: 'Nostalgia',         emoji: '🕰️' },
   { key: 'curiosity',      label: 'Pure Curiosity',    emoji: '🔭' },
+]
+
+// ── What stood out, after watching ───────────────────────────────────────────
+export const STANDOUTS = [
+  { key: 'performances', label: 'The Performances', emoji: '🎭' },
+  { key: 'story',        label: 'The Story',        emoji: '📖' },
+  { key: 'writing',      label: 'The Writing',      emoji: '✍️' },
+  { key: 'direction',    label: 'The Direction',    emoji: '🎬' },
+  { key: 'visuals',      label: 'The Visuals',      emoji: '📷' },
+  { key: 'music',        label: 'The Music',        emoji: '🎵' },
+  { key: 'action',       label: 'The Action',       emoji: '💥' },
+  { key: 'humour',       label: 'The Humour',       emoji: '😂' },
+  { key: 'emotion',      label: 'The Emotion',      emoji: '🥹' },
+  { key: 'twist',        label: 'The Twist',        emoji: '🌀' },
+  { key: 'ending',       label: 'The Ending',       emoji: '🔚' },
+  { key: 'world',        label: 'The World',        emoji: '🌍' },
 ]
 
 // ── Favourite person (from TMDB credits) ────────────────────────────────────
@@ -81,6 +96,7 @@ export interface MovieLog {
   place?:          PlaceLite | null // loaded alongside the log by the movies API
   favorite_person: FavoritePerson | null
   draws:           string[]
+  standouts?:      string[]          // absent until the column has been added
   season:          number | null
   episode:         number | null
   episode_title:   string | null

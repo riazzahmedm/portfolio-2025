@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne, Caveat, Caveat_Brush } from 'next/font/google'
+import { Oswald, Space_Grotesk, Space_Mono, Playfair_Display, Syne, Caveat, Caveat_Brush, Limelight } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/lib/theme'
 import CustomCursor from '@/components/ui/CustomCursor'
@@ -62,6 +62,15 @@ const caveatBrush = Caveat_Brush({
   display: 'swap',
 })
 
+// Old theatre-marquee lettering for the watchlog's signs; fetched only on the pages that use it
+const limelight = Limelight({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-marquee',
+  display: 'swap',
+  preload: false,
+})
+
 const TITLE = `${SITE_NAME} — Senior Software Engineer`
 
 // The browser bar and the installed app's status bar take the site's near-black
@@ -99,7 +108,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${oswald.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${playfair.variable} ${syne.variable} ${caveat.variable} ${caveatBrush.variable}`}>
+    <html lang="en" className={`${oswald.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${playfair.variable} ${syne.variable} ${caveat.variable} ${caveatBrush.variable} ${limelight.variable}`}>
       <body style={{ background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
         <ThemeProvider>
           <CustomCursor />

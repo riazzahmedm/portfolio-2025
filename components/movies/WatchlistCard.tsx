@@ -9,37 +9,32 @@ import StoryCardModal from '@/components/movies/StoryCardModal'
 import { tiltProps, gyroRef } from '@/lib/tilt'
 import { useTapReveal } from './useTapReveal'
 
-const LOGO_SHADOW = '0 0 0 1px rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.6), 0 1px 3px rgba(0,0,0,0.5)'
-
 /**
- * Where to watch, top-left of the poster: up to three streaming logos (names in the tooltip) on the poster, bare like the
- * log cards' platform logo, or a small "Rent · Buy" pill when it can only be hired. Series also get a "Series" tag; movies
- * need none. Renders nothing while the lookup is pending or when there is nothing to say.
+ * Where to watch, on the poster: up to three streaming logos (names in the tooltip), or "Rent or buy" when it can only be
+ * hired. Series also get a "Series" tag; movies need none. Renders nothing while the lookup is pending.
  */
 function Availability({ info, series }: { info?: WatchProvidersLite | null; series: boolean }) {
   const streaming = info?.streaming ?? []
   const shown = streaming.slice(0, 3)
   const more  = streaming.length - shown.length
   const names = streaming.map(s => s.name).join(', ')
-  const pill: React.CSSProperties = { color: 'rgba(255,255,255,0.85)', textTransform: 'none', letterSpacing: '0.06em', fontSize: '10px' }
-  if (!series && !info) return null
   if (!series && streaming.length === 0 && !info?.rentBuy) return null
 
   return (
-    <div style={{ position: 'absolute', top: '10px', left: '10px', right: '10px', zIndex: 2, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', pointerEvents: 'none' }}>
-      {series && <span className="gc-pill" style={{ position: 'static', color: '#b8a0ff' }}>Series</span>}
+    <div className="cine-avail">
+      {series && <span className="cine-pill">Series</span>}
       {shown.length > 0 ? (
-        <span title={`Streaming on ${names}`} aria-label={`Streaming on ${names}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+        <span title={`Streaming on ${names}`} aria-label={`Streaming on ${names}`} className="cine-logos">
           {shown.map(s => (
             s.logo
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img key={s.name} src={s.logo} alt="" onError={e => { e.currentTarget.style.display = 'none' }} style={{ width: '26px', height: '26px', borderRadius: '7px', objectFit: 'cover', boxShadow: LOGO_SHADOW }} />
-              : <span key={s.name} className="gc-pill" style={{ position: 'static', ...pill }}>{s.name}</span>
+              ? <img key={s.name} src={s.logo} alt="" onError={e => { e.currentTarget.style.display = 'none' }} />
+              : <span key={s.name} className="cine-pill">{s.name}</span>
           ))}
-          {more > 0 && <span className="gc-pill" style={{ position: 'static', padding: '4px 8px', ...pill }}>+{more}</span>}
+          {more > 0 && <span className="cine-pill">+{more}</span>}
         </span>
       ) : info?.rentBuy ? (
-        <span className="gc-pill" style={{ position: 'static', ...pill }} title="Available to rent or buy">Rent · Buy</span>
+        <span className="cine-pill" title="Available to rent or buy">Rent or buy</span>
       ) : null}
     </div>
   )
@@ -93,69 +88,62 @@ export default function WatchlistCard({
 
   return (
     <>
-    <div
-      className="tilt gc"
+    <article
+      className="cine-card tilt"
       ref={el => { gyroRef(el); setBox(el) }}
       {...tiltProps}
       {...bind}
-      style={{ border: `1px solid ${hovered ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)'}` }}
+      data-open={hovered ? '' : undefined}
     >
-      {item.poster_url
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img className="gc-art" src={item.poster_url} alt={item.title} />
-        : <div className="gc-fallback">🎬</div>
-      }
-      <div className="tilt-glare" />
+      <div className="cine-lobby">
+        {item.poster_url
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img className="cine-poster" src={item.poster_url} alt={item.title} />
+          : <div className="cine-poster cine-noposter">🎬</div>
+        }
+        <div className="tilt-glare" />
 
-      {/* Where to watch (and a Series tag for series) */}
-      <Availability info={providers} series={item.type === 'series'} />
+        {/* Where to watch (and a Series tag for series) */}
+        <Availability info={providers} series={item.type === 'series'} />
 
-      {/* Actions: hover with a mouse, tap the card on a touch screen */}
-      <div style={{
-        position: 'absolute', top: '10px', right: '10px', zIndex: 4,
-        display: 'flex', flexDirection: 'column', gap: '6px',
-        opacity: hovered ? 1 : 0, pointerEvents: hovered ? 'auto' : 'none', transition: 'opacity 0.18s',
-      }}>
-        {/* View detail — always visible to everyone */}
-        {item.tmdb_id && (
-          <button className="gc-btn" onClick={() => setPreview(true)} title="View details" style={{ color: '#b8a0ff' }}>
-            <Eye size={13} />
-          </button>
-        )}
-        {/* The "I'm super hyped" story card: the owner's Instagram tool, so only the admin sees it */}
-        {isAdmin && (
-          <button className="gc-btn" onClick={() => setSharing(true)} title="Share as a story" aria-label="Share as a story" style={{ color: '#ff9a3d' }}>
-            <Share2 size={13} />
-          </button>
-        )}
-        {isAdmin && (
-          <button className="gc-btn" onClick={() => onLog(item)} title="Log it now" style={{ color: '#82ff1f' }}>
-            <PlayCircle size={14} />
-          </button>
-        )}
-        {isAdmin && (
-          <button className="gc-btn" onClick={() => setConfirmOpen(true)} disabled={deleting} title="Remove" style={{ color: '#ff6b6b' }}>
-            <Trash2 size={13} />
-          </button>
-        )}
-      </div>
-
-      {/* Details plate */}
-      <div className="gc-plate">
-        <div className="gc-spec" />
-        <div className="gc-title">{item.title}</div>
-
-        {item.year && <div className="gc-sub">{item.year}</div>}
-
-        {item.genres.length > 0 && (
-          <div className="gc-sub" style={{ color: 'rgba(255,255,255,0.5)' }}>{item.genres.slice(0, 2).join(' · ')}</div>
-        )}
-
-        <div className="gc-row">
-          {item.tmdb_rating ? <span style={{ color: '#fbbf24', whiteSpace: 'nowrap', flex: 'none' }}>★ {Number(item.tmdb_rating).toFixed(1)}</span> : <span />}
+        {/* Actions: hover with a mouse, tap the card on a touch screen */}
+        <div className="cine-acts">
+          {/* View detail — always visible to everyone */}
+          {item.tmdb_id && (
+            <button type="button" className="cine-act" onClick={() => setPreview(true)} title="View details">
+              <Eye size={13} />
+            </button>
+          )}
+          {/* The "I'm super hyped" story card: the owner's Instagram tool, so only the admin sees it */}
+          {isAdmin && (
+            <button type="button" className="cine-act" onClick={() => setSharing(true)} title="Share as a story" aria-label="Share as a story">
+              <Share2 size={13} />
+            </button>
+          )}
+          {isAdmin && (
+            <button type="button" className="cine-act" onClick={() => onLog(item)} title="Log it now">
+              <PlayCircle size={14} />
+            </button>
+          )}
+          {isAdmin && (
+            <button type="button" className="cine-act cine-danger" onClick={() => setConfirmOpen(true)} disabled={deleting} title="Remove">
+              <Trash2 size={13} />
+            </button>
+          )}
         </div>
       </div>
-    </div>
+
+      <div className="cine-stub">
+        <div className="cine-title">{item.title}</div>
+        <div className="cine-where">
+          {item.genres.length > 0 && <span>{item.genres.slice(0, 2).join(', ')}</span>}
+        </div>
+        <div className="cine-when">
+          <span className="cine-date">{item.tmdb_rating ? `★ ${Number(item.tmdb_rating).toFixed(1)}` : ''}</span>
+          <span className="cine-sub">{item.year}</span>
+        </div>
+      </div>
+    </article>
 
     {sharing && <StoryCardModal imageUrl={`/api/hype-card/${item.id}`} name={`${item.title} hype`} onClose={() => setSharing(false)} />}
 

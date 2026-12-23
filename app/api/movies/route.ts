@@ -4,6 +4,7 @@ import { isAdmin }  from '@/lib/admin-auth'
 import { dbError } from '@/lib/api-error'
 import { LOGS_WITH_PLACE, placesNotReady } from '@/lib/movies-select'
 import { visitsNotReady } from '@/lib/places-core'
+import { standoutsFallback, STANDOUTS_SQL_HINT } from '@/lib/movie-standouts'
 import { fetchAll } from '@/lib/fetch-all'
 
 // Entries still being watched live in the "Now watching" strip, not in the log, until they are marked watched.
@@ -140,9 +141,16 @@ export async function POST(req: Request) {
     inProgressId = existing?.id ?? null
   }
 
-  const { data, error } = inProgressId
-    ? await supabase.from('logs').update({ ...body, status: body.status ?? 'watched' }).eq('id', inProgressId).select().single()
-    : await supabase.from('logs').insert(body).select().single()
+  const save = () => inProgressId
+    ? supabase.from('logs').update({ ...body, status: body.status ?? 'watched' }).eq('id', inProgressId).select().single()
+    : supabase.from('logs').insert(body).select().single()
+  let { data, error } = await save()
+  const fallback = standoutsFallback(error, body.standouts)
+  if (fallback === 'run-sql') return Response.json({ error: STANDOUTS_SQL_HINT }, { status: 503 })
+  if (fallback === 'retry') {
+    delete body.standouts
+    ;({ data, error } = await save())
+  }
   // A theatre vibe can't be saved until the new column exists: say so instead of a generic failure
   if (error && ('theatre_vibe' in body || 'theatre_timing' in body) && visitsNotReady(error)) return Response.json({ error: 'Run the Been there SQL block in supabase/migrations.sql first' }, { status: 503 })
   if (error) return dbError(error)

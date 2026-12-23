@@ -7,6 +7,7 @@ import { navIcon, NAV_ICON_SIZE } from '@/components/ui/nav-icon'
 import { toast } from 'sonner'
 import ScrollNav from '@/components/ui/ScrollNav'
 import NavBack from '@/components/ui/NavBack'
+import MarqueeHeader from '@/components/movies/MarqueeHeader'
 
 interface ListItem {
   id: string; title: string; poster_url: string | null; type: string | null
@@ -84,150 +85,75 @@ function AddItemModal({ slug, onClose, onAdded }: { slug: string; onClose: () =>
   const displayYear = (r: TMDBResult) => (r.release_date ?? r.first_air_date ?? '').slice(0, 4)
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 200,
-      background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px',
-    }} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div style={{
-        width: '100%', maxWidth: '520px',
-        background: '#0f0f0f', border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: '20px', overflow: 'hidden',
-      }}>
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#b8a0ff' }}>Add Item</span>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center' }}>
-            <X size={16} />
-          </button>
+    <div className="cine-overlay" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="cine-modal" role="dialog" aria-modal="true" aria-label="Add to this list">
+        <div className="cine-modal-head">
+          <h2>Add to this list</h2>
+          <button type="button" className="cine-x" onClick={onClose} aria-label="Close"><X size={15} /></button>
         </div>
-
-        <div style={{ padding: '20px' }}>
-          {/* Media type tabs */}
-          <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
+        <div className="cine-modal-body">
+          <div className="cine-modal-actions">
             {(['movie', 'tv'] as const).map(t => (
-              <button key={t} onClick={() => setMediaTab(t)} style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
-                fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.08em',
-                background: mediaTab === t ? 'rgba(184,160,255,0.12)' : 'rgba(255,255,255,0.04)',
-                border: `1px solid ${mediaTab === t ? 'rgba(184,160,255,0.35)' : 'rgba(255,255,255,0.08)'}`,
-                color: mediaTab === t ? '#b8a0ff' : 'rgba(255,255,255,0.4)',
-                transition: 'all 0.15s',
-              }}>
+              <button type="button" key={t} onClick={() => setMediaTab(t)} aria-pressed={mediaTab === t} className={`cine-chip${mediaTab === t ? ' is-on' : ''}`}>
                 {t === 'movie' ? <Film size={11} /> : <Tv size={11} />}
                 {t === 'movie' ? 'Movie' : 'TV Series'}
               </button>
             ))}
           </div>
 
-          {/* Search */}
-          <div style={{ position: 'relative', marginBottom: '14px' }}>
-            <Search size={13} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none' }} />
+          <div className="cine-search-box">
+            <Search size={14} />
             <input
               autoFocus
               value={query}
               onChange={e => { setQuery(e.target.value); setSelected(null) }}
               placeholder={`Search ${mediaTab === 'movie' ? 'movies' : 'TV shows'}…`}
-              style={{
-                width: '100%', boxSizing: 'border-box',
-                background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '10px', padding: '10px 12px 10px 34px',
-                color: '#fff', fontFamily: 'var(--ff-body)', fontSize: '14px', outline: 'none',
-              }}
             />
-            {loading && <Loader2 size={13} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.3)', animation: 'spin 0.8s linear infinite' }} />}
+            {loading && <Loader2 size={14} className="cine-spin" />}
           </div>
 
-          {/* Results */}
           {results.length > 0 && !selected && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '220px', overflowY: 'auto', marginBottom: '14px' }}>
+            <div className="cine-results">
               {results.map(r => (
-                <button key={r.id} onClick={() => setSelected(r)} style={{
-                  display: 'flex', alignItems: 'center', gap: '12px',
-                  background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)',
-                  borderRadius: '10px', padding: '10px 12px', cursor: 'pointer', textAlign: 'left', width: '100%',
-                  transition: 'border-color 0.15s',
-                }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(184,160,255,0.25)')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)')}
-                >
-                  <div style={{ width: '30px', flexShrink: 0, aspectRatio: '2/3', borderRadius: '4px', overflow: 'hidden', background: '#0a0a0a' }}>
+                <button type="button" key={r.id} onClick={() => setSelected(r)} className="cine-result">
+                  <span className="cine-thumb">
                     {r.poster_path
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={`https://image.tmdb.org/t/p/w92${r.poster_path}`} alt={displayName(r)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {mediaTab === 'movie' ? <Film size={11} color="rgba(255,255,255,0.2)" /> : <Tv size={11} color="rgba(255,255,255,0.2)" />}
-                        </div>
-                    }
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff', fontFamily: 'var(--ff-body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName(r)}</div>
-                    {displayYear(r) && <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.3)', marginTop: '2px' }}>{displayYear(r)}</div>}
-                  </div>
+                      ? <img src={`https://image.tmdb.org/t/p/w92${r.poster_path}`} alt="" />
+                      : mediaTab === 'movie' ? <Film size={12} /> : <Tv size={12} />}
+                  </span>
+                  <span className="cine-result-name">{displayName(r)}{displayYear(r) && <small>{displayYear(r)}</small>}</span>
                 </button>
               ))}
             </div>
           )}
 
-          {/* Selected */}
           {selected && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(184,160,255,0.05)', border: '1px solid rgba(184,160,255,0.2)', borderRadius: '12px', marginBottom: '14px' }}>
-              <div style={{ width: '32px', flexShrink: 0, aspectRatio: '2/3', borderRadius: '4px', overflow: 'hidden', background: '#0a0a0a' }}>
-                {selected.poster_path
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={`https://image.tmdb.org/t/p/w92${selected.poster_path}`} alt={displayName(selected)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Film size={11} color="rgba(255,255,255,0.2)" /></div>
-                }
+            <>
+              <div className="cine-result">
+                <span className="cine-thumb">
+                  {selected.poster_path
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={`https://image.tmdb.org/t/p/w92${selected.poster_path}`} alt="" />
+                    : <Film size={12} />}
+                </span>
+                <span className="cine-result-name">{displayName(selected)}{displayYear(selected) && <small>{displayYear(selected)}</small>}</span>
+                <button type="button" className="cine-x" onClick={() => { setSelected(null); setResults([]) }} aria-label="Choose another"><X size={14} /></button>
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '13px', fontWeight: 600, color: '#b8a0ff', fontFamily: 'var(--ff-body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName(selected)}</div>
-                {displayYear(selected) && <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', color: 'rgba(255,255,255,0.3)', marginTop: '2px' }}>{displayYear(selected)}</div>}
-              </div>
-              <button onClick={() => { setSelected(null); setResults([]) }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', display: 'flex' }}><X size={14} /></button>
-            </div>
+              <label className="cine-field">Note (optional)
+                <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Why this is on the list…" rows={2} />
+              </label>
+            </>
           )}
 
-          {/* Note */}
-          {selected && (
-            <div style={{ marginBottom: '18px' }}>
-              <label style={{ display: 'block', fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.3)', marginBottom: '6px' }}>NOTE (optional)</label>
-              <textarea
-                value={note}
-                onChange={e => setNote(e.target.value)}
-                placeholder="Why this is on the list…"
-                rows={2}
-                style={{
-                  width: '100%', boxSizing: 'border-box', resize: 'vertical',
-                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: '10px', padding: '10px 14px',
-                  color: '#fff', fontFamily: 'var(--ff-body)', fontSize: '13px', outline: 'none', lineHeight: 1.5,
-                }}
-              />
-            </div>
-          )}
-
-          {/* Buttons */}
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button onClick={onClose} style={{
-              flex: 1, padding: '11px', borderRadius: '10px', cursor: 'pointer',
-              background: 'none', border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--ff-body)', fontSize: '13px',
-            }}>Cancel</button>
-            <button onClick={handleAdd} disabled={!selected || saving} style={{
-              flex: 2, padding: '11px', borderRadius: '10px', cursor: selected && !saving ? 'pointer' : 'not-allowed',
-              background: selected && !saving ? '#b8a0ff' : 'rgba(255,255,255,0.08)',
-              border: 'none', color: selected && !saving ? '#000' : 'rgba(255,255,255,0.3)',
-              fontFamily: 'var(--ff-body)', fontSize: '13px', fontWeight: 600,
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-              transition: 'all 0.15s',
-            }}>
-              {saving ? <><Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> Adding…</> : 'Add to List'}
+          <div className="cine-modal-actions">
+            <button type="button" className="cine-btn is-ghost" onClick={onClose}>Cancel</button>
+            <button type="button" className="cine-btn is-grow" onClick={handleAdd} disabled={!selected || saving}>
+              {saving ? <><Loader2 size={14} className="cine-spin" /> Adding…</> : 'Add to list'}
             </button>
           </div>
         </div>
       </div>
-      <style>{`@keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }`}</style>
     </div>
   )
 }
@@ -261,49 +187,25 @@ export default function ListDetailPage() {
   }
 
   if (loading) return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)' }}>
-      <style>{`.msk{background:rgba(255,255,255,0.07);border-radius:8px;animation:pulse 1.6s ease-in-out infinite}`}</style>
-      {/* Sticky header */}
-      <ScrollNav style={{ padding: '14px 24px' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <div className="msk" style={{ width: '60px', height: '12px' }} />
-        </div>
-      </ScrollNav>
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '48px 24px 80px' }}>
-        {/* Title + description */}
-        <div style={{ marginBottom: '48px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div className="msk" style={{ width: '55%', height: '52px', borderRadius: '10px' }} />
-          <div className="msk" style={{ width: '80%', height: '14px' }} />
-          <div className="msk" style={{ width: '40px', height: '11px' }} />
-        </div>
-        {/* List rows */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-card)' }}>
-          {[0, 1, 2, 3, 4].map(i => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '14px 18px', background: 'var(--surface)' }}>
-              <div className="msk" style={{ width: '20px', height: '12px', borderRadius: '4px', flexShrink: 0 }} />
-              <div className="msk" style={{ width: '44px', height: '66px', borderRadius: '6px', flexShrink: 0 }} />
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div className="msk" style={{ width: '50%', height: '14px' }} />
-                <div className="msk" style={{ width: '30%', height: '11px' }} />
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="cine cine-room">
+      <ScrollNav><div className="cine-bar"><NavBack style={{ font: '700 21px/1 var(--ff-hand), cursive' }} /></div></ScrollNav>
+      <div className="cine-page cine-stack">
+        {[0, 1, 2, 3, 4].map(i => <div key={i} className="cine-row cine-skel" style={{ height: '92px' }} />)}
       </div>
     </div>
   )
 
   if (!list) return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
-      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>List not found</div>
-      <Link href="/movies/lists" style={{ fontFamily: 'var(--ff-mono)', fontSize: '12px', color: '#b8a0ff', textDecoration: 'none' }}>← All lists</Link>
+    <div className="cine cine-room cine-gone">
+      <div className="cine-empty" style={{ padding: 0 }}>List not found</div>
+      <Link href="/movies/lists" className="cine-btn is-ghost">All lists</Link>
     </div>
   )
 
   const items = (list.movie_list_items ?? []).sort((a, b) => a.rank - b.rank)
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: 'var(--ff-body)' }}>
+    <div className="cine cine-room">
       {showAdd && isAdmin && (
         <AddItemModal
           slug={slug}
@@ -312,106 +214,55 @@ export default function ListDetailPage() {
         />
       )}
 
-      <ScrollNav style={{ padding: '14px 24px' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <NavBack />
-          <div style={{ flex: 1 }} />
+      <ScrollNav>
+        <div className="cine-bar">
+          <NavBack style={{ font: '700 21px/1 var(--ff-hand), cursive' }} />
           {isAdmin && (
-            <button type="button" onClick={() => setShowAdd(true)} title="Add item" aria-label="Add item" style={{ ...navIcon, color: '#b8a0ff' }}>
+            <button type="button" onClick={() => setShowAdd(true)} title="Add item" aria-label="Add item" style={{ ...navIcon, color: 'var(--amber)' }}>
               <ListPlus size={NAV_ICON_SIZE} />
             </button>
           )}
         </div>
       </ScrollNav>
 
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '48px 24px 80px' }}>
-        <div style={{ marginBottom: '48px' }}>
-          <h1 style={{ margin: '0 0 10px', fontFamily: 'var(--ff-display)', fontWeight: 400, fontSize: 'clamp(2rem, 8vw, 4rem)', letterSpacing: '0.04em', color: '#fff', lineHeight: 1 }}>
-            {list.title}
-          </h1>
-          {list.description && (
-            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.45)', fontFamily: 'var(--ff-body)', lineHeight: 1.65 }}>
-              {list.description}
-            </p>
-          )}
-          <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.2)', marginTop: '12px' }}>
-            {items.length} {items.length === 1 ? 'title' : 'titles'}
-          </div>
-        </div>
+      <MarqueeHeader kicker="THE PROGRAMME" title={list.title} line={`${items.length} ${items.length === 1 ? 'title' : 'titles'}`} />
+
+      <div className="cine-page">
+        {list.description && <p className="cine-text" style={{ textAlign: 'center', margin: '0 0 24px' }}>{list.description}</p>}
 
         {items.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <div style={{ color: 'var(--text-dim)', fontFamily: 'var(--ff-mono)', fontSize: '13px', marginBottom: '20px' }}>Nothing on this list yet.</div>
+          <div className="cine-empty cine-blank">
+            Nothing on this list yet.
             {isAdmin && (
-              <button onClick={() => setShowAdd(true)} style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '10px 20px', borderRadius: '10px', cursor: 'pointer',
-                background: 'rgba(184,160,255,0.1)', border: '1px solid rgba(184,160,255,0.25)',
-                color: '#b8a0ff', fontFamily: 'var(--ff-mono)', fontSize: '12px',
-              }}>
-                <Plus size={13} /> Add the first item
+              <button type="button" className="cine-btn" onClick={() => setShowAdd(true)}>
+                <Plus size={15} /> Add the first item
               </button>
             )}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border-card)' }}>
+          <div className="cine-stack">
             {items.map((item, i) => (
-              <div key={item.id} style={{
-                display: 'flex', alignItems: 'flex-start', gap: '16px',
-                padding: '16px 20px',
-                background: i % 2 === 0 ? 'var(--surface)' : 'rgba(255,255,255,0.01)',
-              }}>
-                {/* Rank */}
-                <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '12px', color: 'rgba(255,255,255,0.2)', width: '22px', textAlign: 'right', flexShrink: 0, marginTop: '2px' }}>
-                  {i + 1}
-                </div>
-                {/* Poster */}
-                <div style={{ width: '42px', flexShrink: 0, aspectRatio: '2/3', borderRadius: '6px', overflow: 'hidden', background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div key={item.id} className="cine-row" style={{ flexWrap: 'nowrap' }}>
+                <div className="cine-rank">{i + 1}</div>
+                <div className="cine-thumb">
                   {item.poster_url
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={item.poster_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>🎬</div>
-                  }
+                    ? <img src={item.poster_url} alt="" />
+                    : <Film size={16} />}
                 </div>
-                {/* Info */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#fff', fontFamily: 'var(--ff-body)' }}>
-                      {item.log_id
-                        ? <Link href={`/movies/${item.log_id}`} style={{ color: '#fff', textDecoration: 'none' }}>{item.title}</Link>
-                        : item.title
-                      }
-                    </div>
-                    {item.year && <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>{item.year}</span>}
-                    {item.type && (
-                      <span style={{
-                        padding: '2px 8px', borderRadius: '100px', fontSize: '9px', letterSpacing: '0.14em',
-                        border: `1px solid ${item.type === 'movie' ? 'rgba(130,255,31,0.3)' : 'rgba(184,160,255,0.3)'}`,
-                        color: item.type === 'movie' ? '#82ff1f' : '#b8a0ff',
-                        fontFamily: 'var(--ff-mono)', textTransform: 'uppercase',
-                      }}>
-                        {item.type}
-                      </span>
-                    )}
+                <div className="cine-info">
+                  {item.log_id
+                    ? <Link href={`/movies/${item.log_id}`} className="cine-name">{item.title}</Link>
+                    : <span className="cine-name">{item.title}</span>}
+                  <div className="cine-meta">
+                    {item.year && <span>{item.year}</span>}
+                    {item.type && <span className="cine-kind">{item.type}</span>}
                   </div>
-                  {item.note && (
-                    <p style={{ margin: '5px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontFamily: 'var(--ff-body)', lineHeight: 1.5, fontStyle: 'italic' }}>
-                      {item.note}
-                    </p>
-                  )}
+                  {item.note && <p className="cine-note">{item.note}</p>}
                 </div>
-                {/* Delete — admin only */}
                 {isAdmin && (
-                  <button onClick={() => deleteItem(item.id, item.title)} style={{
-                    background: 'none', border: '1px solid rgba(255,255,255,0.07)',
-                    borderRadius: '6px', padding: '5px 7px', cursor: 'pointer',
-                    color: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', flexShrink: 0,
-                    transition: 'color 0.15s, border-color 0.15s',
-                  }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#e02020'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(224,32,32,0.3)' }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.2)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.07)' }}
-                  >
-                    <Trash2 size={13} />
+                  <button type="button" className="cine-mini-btn is-danger" onClick={() => deleteItem(item.id, item.title)} aria-label={`Remove ${item.title}`} title="Remove">
+                    <Trash2 size={14} />
                   </button>
                 )}
               </div>
