@@ -1,4 +1,3 @@
-import InstallApp from '@/components/ui/InstallApp'
 import HubDesk from '@/components/hub/HubDesk'
 import { getHubData } from '@/lib/hub.server'
 import type { Metadata } from 'next'
@@ -14,9 +13,5 @@ export const revalidate = 3600
 
 export default async function HubPage() {
   const data = await getHubData()
-  return (
-    <HubDesk data={data}>
-      <InstallApp />
-    </HubDesk>
-  )
+  return <HubDesk data={data} />
 }

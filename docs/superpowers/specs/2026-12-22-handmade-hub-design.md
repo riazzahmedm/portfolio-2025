@@ -56,3 +56,17 @@ Cursor (site-wide, desktop mouse only, off on Blog, Movies and Admin as before):
 
 ## Left to the builder
 Exact spacing values, the focus-ring style, and the fallback look when the latest post has no cover photo (the lost-photo case).
+
+## Objects made true to life (2026-12-23, supersedes the object descriptions above)
+
+Riaz asked for each object to look like the real thing.
+
+- Movies: a cinema ticket (cinema name, screen / row / seat) with a separate tear-off stub carrying the film count and a barcode.
+- Blog: a Polaroid with a square print, a deep bottom border and the post title written there.
+- Portfolio: a square Post-it with a glue strip and a curling corner.
+- Shop: a thermal receipt torn at both ends, with item, total and barcode lines. No prices are invented.
+- Art: a die-cut sticker with a peeling edge; the word ART is printed on it (no side label).
+- Been there: a café stamp card with ten rings, seven inked, the eighth stamped as it appears. (It was a passport; that read too close to Destinations.) The receipt's sub-line reads Digital Art.
+- Destinations (added the same day): an open passport, ARRIVAL and COMING SOON stamps. It is not a link until the travel map is built; a tap or hover only stamps it again. (It was a luggage tag for a short while.) The header says seven places.
+
+Header copy (Riaz's pick, 2026-12-23): "you caught me mid-project" / "Poke around my desk." / "A bit of everything I like doing." / "pick anything up". It does not count the objects.
