@@ -85,14 +85,6 @@ export async function getTVById(id: number) {
   return { ...data, title: data.name, release_date: data.first_air_date }
 }
 
-/** Best-effort match for Letterboxd import. Prefers exact year, falls back to top result. */
-export async function matchMovie(title: string, year: string) {
-  const results = await searchMovies(title)
-  if (!results.length) return null
-  return results.find((r: { release_date?: string }) => r.release_date?.startsWith(year))
-    ?? results[0]
-}
-
 // ── Season / episode browsing (used by the admin form picker) ────────────────
 
 export async function getTVSeason(id: number, season: number) {
