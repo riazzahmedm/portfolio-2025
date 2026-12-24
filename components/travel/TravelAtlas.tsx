@@ -288,6 +288,7 @@ export default function TravelAtlas() {
       <Logbook
         atlas={atlas} places={byId} admin={admin} open={logbook} selected={hud && !replaying ? hud.journey.id : null}
         onShow={showJourney} onAdd={() => { stop(); close(); setLogbook(false); setPanel({ type: 'journey' }) }} onDelete={setDoomed}
+        onClose={() => { stop(); setLogbook(false) }}
       />
 
       {panel?.type === 'place' && open && (
