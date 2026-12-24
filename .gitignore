@@ -48,5 +48,6 @@ next-env.d.ts
 /backups/
 
 # the travel map's starting data and its design mockups hold exact travel dates (this repo is public)
-/scripts/travel-seed.local.json
+/scripts/*.local.json
+/scripts/*.local.mjs
 /docs/superpowers/specs/assets/travel-atlas*mockup.html

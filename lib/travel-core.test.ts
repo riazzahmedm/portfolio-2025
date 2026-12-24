@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildAtlas, counts, curve, formatDate, journeyName, sanitizeJourney, sanitizeTravelPlace, totalKm,
-  type JourneyRow, type PlaceRow, MODES,
+  type JourneyRow, type PlaceRow, MODES, stretches, crowded, travelYears,
 } from './travel-core.ts'
 
 const place = (id: string, name: string, extra: Partial<PlaceRow> = {}): PlaceRow =>
@@ -118,4 +118,47 @@ test('a journey can go by car or on horseback, and walking no longer claims the 
   const result = sanitizeJourney({ travelled_on: '2000-01-01', legs: [{ from: 'a', to: 'b', mode: 'car' }, { from: 'b', to: 'c', mode: 'horse' }] })
   assert.ok('value' in result, 'error' in result ? result.error : '')
   assert.equal(MODES.foot.name, 'On foot')
+})
+
+test('coming back to a town during one journey is still one visit', () => {
+  const loop: JourneyRow = { id: 'loop', title: null, travelled_on: '2025-03-01', legs: [
+    { from: 'a', to: 'b', mode: 'bus', on: '2025-03-01' }, { from: 'b', to: 'v', mode: 'bus', on: '2025-03-02' },
+    { from: 'v', to: 'b', mode: 'bus', on: '2025-03-02' }, { from: 'b', to: 'v', mode: 'bus', on: '2025-03-03' }, { from: 'v', to: 'b', mode: 'bus', on: '2025-03-03' },
+  ] }
+  const b = byId(buildAtlas(PLACES, [loop], true)).b
+  assert.deepEqual([b.visits, b.dates], [1, ['2025-03-01']])
+})
+
+test('a scooter is a way to travel, and a way this version does not know is left out rather than breaking the map', () => {
+  const saved = sanitizeJourney({ travelled_on: '2000-01-01', legs: [{ from: 'a', to: 'b', mode: 'scooter' }] })
+  assert.ok('value' in saved, 'error' in saved ? saved.error : '')
+  const later = { id: 'n', title: null, travelled_on: '2025-04-01', legs: [{ from: 'a', to: 'b', mode: 'hovercraft', on: '2025-04-01' }, { from: 'b', to: 'a', mode: 'bus', on: '2025-04-01' }] } as unknown as JourneyRow
+  assert.deepEqual(buildAtlas(PLACES, [later], false).journeys[0].legs.map(l => l.mode), ['bus'])
+})
+
+// Hill and Lake are a few kilometres from Alpha; Bravo is about 1100 km away
+const NEARBY: PlaceRow[] = [...PLACES, place('h', 'Hill', { lat: 0.1, lng: 0.1 }), place('k', 'Lake', { lat: 0.2, lng: 0 })]
+const around = () => byId(buildAtlas(NEARBY, [], true))
+const hop = (from: string, to: string, mode: 'bus' | 'train' | 'car' | 'flight' = 'bus') => ({ from, to, mode, on: '2025-01-01' })
+const shape = (legs: ReturnType<typeof hop>[]) => stretches(legs, around()).map(s => [s.close, s.legs.map(l => l.from + l.to).join(' ')])
+
+test('a run of short hops between three or more places is watched close up, however one travels', () => {
+  assert.deepEqual(shape([hop('b', 'a'), hop('a', 'h', 'train'), hop('h', 'k', 'car'), hop('k', 'a', 'car'), hop('a', 'b')]),
+    [[false, 'ba'], [true, 'ah hk ka'], [false, 'ab']])
+})
+
+test('going between only two neighbouring places does not move the camera in', () => {
+  assert.deepEqual(shape([hop('b', 'a'), hop('a', 'h'), hop('h', 'a'), hop('a', 'b')]), [[false, 'ba ah ha ab']])
+})
+
+test('a place with two or more neighbours is crowded', () => {
+  const p = around()
+  assert.equal(crowded(p.a, Object.values(p)), true)
+  assert.equal(crowded(p.b, Object.values(p)), false)
+})
+
+test('the years travelled, newest first, each once', () => {
+  const on = (day: string, id: string): JourneyRow => ({ id, title: null, travelled_on: day, legs: [{ from: 'a', to: 'b', mode: 'bus', on: day }] })
+  const atlas = buildAtlas(PLACES, [on('2025-03-01', 'x'), on('2023-12-05', 'y'), on('2025-11-09', 'z')], false)
+  assert.deepEqual(travelYears(atlas.journeys), ['2025', '2023'])
 })

@@ -46,6 +46,11 @@
 .at-dock [data-tool=log]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%208%20L45%206.6%20C48%206.8%2049%208.6%2049%2011%20L49.6%2050%20C49.4%2053%2048%2054%2045%2054.2%20L13%2055%20C10.6%2054.4%2010%2053%2010%2050%20L9.4%2013%20C9.6%2010%2010%209%2012%208Z%22%20fill%3D%22%239a6330%22/%3E%3Cpath%20d%3D%22M17%208%20L17.6%2054.6%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M38%206.8%20L38.8%2054.4%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%224%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M23%2017%20L33%2016.6%20L33.4%2027%20L23.4%2027.4Z%22%20fill%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M26%2054.6%20L26%2059%20L29%2056.6%20L32%2059%20L32%2054.4%22%20fill%3D%22%23a5302a%22/%3E%3C/svg%3E"); }
 .at-dock [data-tool=surprise]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%2013%20L44%208.6%20C48%208.4%2050%2010.4%2050.6%2014%20L54%2039%20C54%2043%2052%2045.4%2048%2046%20L23%2051.6%20C19%2052%2016.6%2050%2016%2046.4%20L11.4%2020%20C11.4%2016%2013.4%2014%2017%2013Z%22%20fill%3D%22%23fbf4df%22/%3E%3Cg%20fill%3D%22%23a5302a%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2221.6%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2242.6%22%20cy%3D%2217.8%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2232.6%22%20cy%3D%2230%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2224.4%22%20cy%3D%2242.4%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2244.6%22%20cy%3D%2238.4%22%20r%3D%223.6%22/%3E%3C/g%3E%3C/svg%3E"); }
 .at-dock [data-tool=add]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2254%22%20rx%3D%2213%22%20ry%3D%223.6%22%20fill%3D%22%2300000033%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M30%2053%20C20%2039%2013%2032%2013.4%2022.6%20C14%2012.6%2021%206%2030.2%206%20C40%206.2%2046.8%2013%2046.6%2022.8%20C46.4%2032%2039.6%2039.4%2030%2053Z%22%20fill%3D%22%23c4483f%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2222.6%22%20r%3D%2210%22%20fill%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M30%2017%20L30.2%2028.4%20M24.4%2022.8%20L35.8%2022.6%22%20fill%3D%22none%22%20stroke-width%3D%223.2%22/%3E%3C/svg%3E"); }
+.at-years { position: absolute; left: 16px; right: 16px; bottom: 108px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.atlas .at-years button { pointer-events: auto; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 3px; background: var(--card); box-shadow: 0 3px 6px rgba(0,0,0,.3); font: 700 21px/1.1 var(--hand); color: var(--ink); transform: rotate(-2deg); animation: at-rise .2s ease-out backwards; }
+.atlas .at-years button:nth-child(even) { transform: rotate(1.6deg); animation-delay: .04s; }
+.atlas .at-years button:first-child { color: var(--red); }
+@keyframes at-rise { from { opacity: 0; translate: 0 10px; } }
 .at-dock [data-tool=replay]:hover::before, .at-dock [data-tool=replay].running::before { animation: at-spin 1.4s linear infinite; }
 .at-dock [data-tool=log]:hover::before { animation: at-wiggle .5s ease-in-out infinite alternate; }
 .at-dock [data-tool=surprise]:hover::before { animation: at-roll .7s ease-in-out infinite; }
@@ -68,7 +73,7 @@
 .atlas .pin:hover svg { transform: scale(1.2); }
 .atlas .pin.wishlist svg { animation: at-bob 2.8s ease-in-out infinite; }
 .atlas .pin .name, .atlas .via span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; padding: 0 7px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.3); font: 700 17px var(--hand); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.atlas .pin:hover .name, .atlas .near .pin .name, .atlas .pin.open .name, .atlas .via:hover span, .atlas .near .via span { opacity: 1; }
+.atlas .pin:hover .name, .atlas .near .pin .name, .atlas .pin.open .name, .atlas .via:hover span, .atlas .close .via span { opacity: 1; }
 .atlas .via { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); cursor: pointer; }
 .atlas .via span { top: 14px; font-size: 15px; }
 .atlas .count { padding: 1px 6px; border: 1px solid var(--ink); border-radius: 9px; background: var(--card); font: 700 17px/1 var(--hand); pointer-events: none; }
@@ -225,11 +230,12 @@ body:has(.atlas) .hub-fab:focus-visible { outline: 2px solid #ffd23a; outline-of
   .at-dock { left: 4px; right: 4px; bottom: 36px; justify-content: space-around; gap: 0; }
   .atlas .at-dock button { width: 84px; font-size: 17px; }
   .at-dock button::before { width: 52px; height: 52px; }
+  .at-years { left: 12px; right: 12px; bottom: 122px; }
   .at-card { left: 12px; right: 12px; bottom: 24px; width: auto; max-height: 70%; }
   body:has(.atlas) .hub-fab-wrap { top: 126px; left: 8px; }
   body:has(.atlas) .hub-fab::before { width: 50px; height: 50px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .atlas .ride *, .atlas .pin.wishlist svg, .atlas .draft, body:has(.atlas) .hub-fab::before, .at-dock button::before, .at-card, .atlas:has(.at-stampwrap) .at-map { animation: none !important; }
+  .atlas .ride *, .atlas .pin.wishlist svg, .atlas .draft, body:has(.atlas) .hub-fab::before, .at-dock button::before, .atlas .at-years button, .at-card, .atlas:has(.at-stampwrap) .at-map { animation: none !important; }
   .at-stamp { animation-duration: .8s; }
 }

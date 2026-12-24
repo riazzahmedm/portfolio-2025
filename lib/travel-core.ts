@@ -4,6 +4,7 @@ export const MODES = {
   flight: { name: 'Flight',           color: '#a5302a', dash: [3, 2],          width: 1.8, bulge: 0.17 },
   bus:    { name: 'Bus or road',      color: '#8a5a22', dash: null,            width: 1.8, bulge: -0.03 },
   car:    { name: 'Car',              color: '#2f6b6a', dash: null,            width: 1.8, bulge: 0.08 },
+  scooter:{ name: 'Scooter',          color: '#8a3d6b', dash: [3, 1],          width: 2.2, bulge: 0.12 },
   train:  { name: 'Train',            color: '#2b2118', dash: null,            width: 1.4, bulge: -0.15 },
   foot:   { name: 'On foot',          color: '#4d6b34', dash: [0.1, 2],        width: 3,   bulge: 0.05 },
   horse:  { name: 'Horse',            color: '#7a3f1d', dash: [1.4, 1.4],      width: 2.4, bulge: -0.1 },
@@ -46,14 +47,20 @@ export function buildAtlas(places: PlaceRow[], journeys: JourneyRow[], exact: bo
   const known = new Set(places.map(p => p.id))
   const sorted = [...journeys]
     .sort((a, b) => a.travelled_on.localeCompare(b.travelled_on) || a.id.localeCompare(b.id))
-    .map(j => ({ ...j, legs: (j.legs ?? []).filter(l => known.has(l.from) && known.has(l.to)) }))
+    .map(j => ({ ...j, legs: (j.legs ?? []).filter(l => known.has(l.from) && known.has(l.to) && MODE_KEYS.includes(l.mode)) }))
     .filter(j => j.legs.length > 0)
 
+  // One journey reaches a place once, however often it comes back to it: going out from a town and returning each
+  // evening is not another visit
   const arrivals = new Map<string, Set<string>>()
-  sorted.forEach(journey => journey.legs.forEach(leg => {
-    if (!arrivals.has(leg.to)) arrivals.set(leg.to, new Set())
-    arrivals.get(leg.to)!.add(leg.on)
-  }))
+  sorted.forEach(journey => {
+    const first = new Map<string, string>()
+    journey.legs.forEach(leg => { if (!first.has(leg.to) || leg.on < first.get(leg.to)!) first.set(leg.to, leg.on) })
+    first.forEach((day, place) => {
+      if (!arrivals.has(place)) arrivals.set(place, new Set())
+      arrivals.get(place)!.add(day)
+    })
+  })
 
   return {
     places: places.map(p => {
@@ -119,6 +126,40 @@ function km(a: Point, b: Point) {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
   return 12742 * Math.asin(Math.sqrt(h))
 }
+
+/** Places closer than this are one neighbourhood: too near to tell apart with the whole journey on screen. */
+const NEAR_KM = 80
+
+/** True when at least two other places sit in this one's neighbourhood. */
+export const crowded = (place: AtlasPlace, places: AtlasPlace[]) =>
+  places.filter(p => p.id !== place.id && km(place, p) <= NEAR_KM).length >= 2
+
+export interface Stretch { legs: Leg[]; close: boolean }
+
+/**
+ * A journey cut where the camera should move. A run of short hops that touches three or more places is watched
+ * close up; everything else is watched with the whole journey in view.
+ */
+export function stretches(legs: Leg[], places: Record<string, AtlasPlace>): Stretch[] {
+  const short = (l: Leg) => km(places[l.from], places[l.to]) <= NEAR_KM
+  const runs: Leg[][] = []
+  for (const leg of legs) {
+    const run = runs.at(-1)
+    if (run && short(run[0]) === short(leg)) run.push(leg)
+    else runs.push([leg])
+  }
+  const out: Stretch[] = []
+  for (const run of runs) {
+    const close = short(run[0]) && new Set(run.flatMap(l => [l.from, l.to])).size >= 3
+    const last = out.at(-1)
+    if (last && !last.close && !close) last.legs.push(...run)
+    else out.push({ legs: [...run], close })
+  }
+  return out
+}
+
+/** The years there are journeys in, newest first. */
+export const travelYears = (journeys: AtlasJourney[]) => [...new Set(journeys.map(j => j.date.slice(0, 4)))].sort().reverse()
 
 /** Straight-line distance of every leg added up. */
 export const totalKm = (journeys: AtlasJourney[], places: Record<string, AtlasPlace>) =>

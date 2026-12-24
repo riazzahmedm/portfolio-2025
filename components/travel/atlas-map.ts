@@ -1,7 +1,7 @@
 // Everything that is drawn on the map itself: pins, routes, the travelling vehicles and the camera. MapLibre works by
 // changing its own DOM, so this is plain code; React (TravelAtlas) owns the buttons and cards around it.
 import type { LngLatLike, Map as MapLibreMap, Marker, GeoJSONSource } from 'maplibre-gl'
-import { CURVE_STEPS, curve, onTrail, type Atlas, type AtlasJourney, type AtlasPlace, type Leg, type Mode } from '@/lib/travel-core'
+import { CURVE_STEPS, curve, onTrail, stretches, type Atlas, type AtlasJourney, type AtlasPlace, type Leg, type Mode } from '@/lib/travel-core'
 import { ATLAS_STYLE } from './map-style'
 import { RIDE, drawing } from './vehicles'
 
@@ -85,7 +85,7 @@ export function createAtlas(maplibregl: MapLibre, container: HTMLElement, on: Ha
     el.setAttribute('role', 'button')
     if (place.status === 'via') {
       el.className = 'via'
-      el.title = `${place.name} (passed through)`
+      el.title = `${place.name} (a stop on the way)`
       el.setAttribute('aria-label', el.title)
       el.innerHTML = `<span>${esc(place.name)}</span>`
     } else {
@@ -146,7 +146,10 @@ export function createAtlas(maplibregl: MapLibre, container: HTMLElement, on: Ha
     draw()
   })
   map.on('rotate', () => on.rotate(map.getBearing()))
-  map.on('zoom', () => container.classList.toggle('near', map.getZoom() > 4.6))
+  map.on('zoom', () => {
+    container.classList.toggle('near', map.getZoom() > 4.6)
+    container.classList.toggle('close', map.getZoom() > 8)   // the stops crowd the places, so their names wait for this
+  })
   map.on('click', e => on.mapClick(e.lngLat.wrap().lng, e.lngLat.lat))
 
   /* ── riding a leg ── */
@@ -230,20 +233,21 @@ export function createAtlas(maplibregl: MapLibre, container: HTMLElement, on: Ha
       frame(journey.legs, byId, options.logOpen)
       await sleep(calm ? 300 : options.pause)
       const done: GeoJSON.Feature[] = []
-      const near = (l: Leg) => onTrail(l.mode)
-      const trek = journey.legs.some(l => l.mode === 'foot' || l.mode === 'horse')
-      let close = false
-      for (const leg of journey.legs) {
+      // Where the journey potters about between neighbouring places, the camera moves in; otherwise it shows the whole
+      let framed = journey.legs
+      for (const part of stretches(journey.legs, byId)) {
         if (mine !== run) return false
-        // The walking, riding and helicopter are tiny next to the flights, so the camera moves in for them
-        if (trek && near(leg) !== close) {
-          close = near(leg)
-          frame(close ? journey.legs.filter(near) : journey.legs, byId, options.logOpen, close ? 11 : 9)
+        const want = part.close ? part.legs : journey.legs
+        if (want !== framed) {
+          framed = want
+          frame(want, byId, options.logOpen, part.close ? 11 : 9)
           await sleep(calm ? 0 : 1150)
         }
-        await travel(leg, byId, options.legMs(leg), done, mine)
-        if (mine !== run) return false
-        options.onLeg?.(leg)
+        for (const leg of part.legs) {
+          await travel(leg, byId, options.legMs(leg), done, mine)
+          if (mine !== run) return false
+          options.onLeg?.(leg)
+        }
       }
       return true
     },

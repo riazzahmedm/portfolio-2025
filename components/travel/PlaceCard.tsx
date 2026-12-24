@@ -15,7 +15,7 @@ interface Props {
 export default function PlaceCard({ place, admin, onClose, onLook, onVisited, onEdit }: Props) {
   const when = [...new Set(place.dates.map(formatDate))]
   const [kind, mark] = place.status === 'wishlist' ? ['wish', 'Still to go']
-    : place.status === 'via' ? ['wish', 'Passed through']
+    : place.status === 'via' ? ['wish', 'A stop on the way']
     : ['visited', place.visits > 1 ? `Arrived ${place.visits} times` : when[0] ? `Been, ${when[0]}` : 'Been there']
 
   return (

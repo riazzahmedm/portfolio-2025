@@ -10,7 +10,7 @@ import { ApiError, api, today } from './api'
 export interface Spot { lat: number; lng: number; name: string; country: string; from: 'map' | 'search' }
 type Hit = Omit<Spot, 'from'> & { label: string }
 
-const STATUS_NAMES: [Status, string][] = [['wishlist', 'Still to go'], ['visited', 'Been there'], ['via', 'Passed through']]
+const STATUS_NAMES: [Status, string][] = [['wishlist', 'Still to go'], ['visited', 'Been there'], ['via', 'Just a stop']]
 
 interface Props {
   place?: AtlasPlace

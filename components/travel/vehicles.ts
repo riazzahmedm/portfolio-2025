@@ -26,6 +26,15 @@ export const RIDE: Record<Mode, { box: Box; at: [number, number]; w: number; art
     P('M35.4 22.6 L35.8 37 M28 26.6 L31.4 26.5','none',1.5) + P('M6 31 L16 30.8 M55 30 L71.6 29.6','none',1.8,VPAPER) +
     O(69.6,28.6,2,'#ffe9a0',1.2) + P('M5 33.6 L9 33.6','none',2.4) + `</g>` +
     wheel(19,39,7.4) + wheel(57,39,7.4) },
+  scooter: { box:[-14,-4,80,56], at:[30,47], w:86, art:
+    O(-1,42,3,VPAPER,1.3,'puff') + O(-7,38,2.3,VPAPER,1.2,'puff p2') + `<g class="bob">` +
+    P('M8 33 C8 27 12 24.6 18 24.6 L30 25 C33 25.4 34.6 28 35 31 L36 37 L46 37.4 C47.6 32 50 28.6 53.4 26.6 L49.8 14.6 L53.6 13.6 L58.8 29.4 C60.6 31 61 33.6 60 36 L55 36 C52 37 51 40 50.4 42 L26 42.6 C24 36 18 34 8 33 Z','#c4483f',2.2) +
+    P('M49.8 14.6 L45.4 14.2 M53.6 13.6 L58 12','none',2.6) + O(57.4,17.6,2.3,'#ffe9a0',1.2) +
+    P('M13 24.8 C13 21.6 16 20.8 22 21 L31 21.6 L31 25 Z','#5a4632',1.8) +
+    P('M21 9.6 C24 7.6 30 8 31.6 11 L33 22.4 L22 22 Z','#5c7f3f',2) +
+    P('M26 21 L38 24.6 L38.6 34 L43.4 36','none',4.6,'#4a3a2c') + P('M29 12.6 L39 18 L47.6 15.6','none',3.6,'#5c7f3f') + O(48,15.4,1.9,'#d9a374',1.1) +
+    O(27.6,3.6,5.8,'#d9a374',1.7) + P('M21 4 C20.4 -4.4 34.6 -5 35 1.8 L35.2 4 L29 3.6 L28 7.4 L22 7 Z','#e0a63f',1.8) + O(31.4,4.6,.8,VINK,.6) + `</g>` +
+    wheel(17,42,7) + wheel(54,42,7) },
   train: { box:[-6,-22,110,74], at:[48,48], w:138, art:
     O(84,-1,3.6,VPAPER,1.3,'smoke') + O(83,-3,4.6,VPAPER,1.3,'smoke s2') + O(82,-4,5.6,VPAPER,1.3,'smoke s3') + `<g class="bob">` +
     P('M2 16.4 C2 13 4 11.8 7 12 L38 11.4 C40.8 11.6 42 13.2 42 16.2 L42.4 38 L2.2 38.6 Z','#7d9bb5',2.2) +
@@ -82,6 +91,6 @@ export const RIDE: Record<Mode, { box: Box; at: [number, number]; w: number; art
 }
 /* a drawing as an svg; moving ones also get the wobble of a hand-animated line */
 export const drawing = (m: Mode, width: number, moving: boolean) => { const r = RIDE[m], [x,y,w,h] = r.box; return `<svg viewBox="${x} ${y} ${w} ${h}" width="${width}" height="${(width*h/w).toFixed(1)}" overflow="visible" aria-hidden="true"><g${moving ? ' filter="url(#boil)"' : ''}>${r.art}</g></svg>` }
-const STILL: Record<Mode, Box> = { car:[2,2,73,46], horse:[2,-3,70,68], bus:[2,-1,77,52], train:[0,0,102,50], flight:[-26,-27,52,54], foot:[4,0,42,65], heli:[0,2,90,50] }
+const STILL: Record<Mode, Box> = { scooter:[7,-4,57,54], car:[2,2,73,46], horse:[2,-3,70,68], bus:[2,-1,77,52], train:[0,0,102,50], flight:[-26,-27,52,54], foot:[4,0,42,65], heli:[0,2,90,50] }
 /** A still drawing of one way of travelling, for the logbook and the replay card. */
 export const icon = (m: Mode, size: number) => { const [x,y,w,h] = STILL[m], tall = size*1.45; return `<svg viewBox="${x} ${y} ${w} ${h}" width="${(tall*w/h).toFixed(1)}" height="${tall.toFixed(1)}" aria-hidden="true">${RIDE[m].art}</svg>` }

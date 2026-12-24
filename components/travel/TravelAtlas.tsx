@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import ConfirmModal from '@/components/ui/ConfirmModal'
-import { counts, formatDate, type Atlas, type AtlasJourney, type Leg } from '@/lib/travel-core'
+import { counts, crowded, formatDate, travelYears, type Atlas, type AtlasJourney, type Leg } from '@/lib/travel-core'
 import { createAtlas, type AtlasMap, type Filter } from './atlas-map'
 import Logbook, { howTravelled } from './Logbook'
 import PlaceCard from './PlaceCard'
@@ -29,6 +29,7 @@ export default function TravelAtlas() {
   const [filter, setFilter] = useState<Filter>('all')
   const [travelled, setTravelled] = useState<Leg[] | null>(null)
   const [replaying, setReplaying] = useState(false)
+  const [choosing, setChoosing] = useState(false)   // the year tags above Replay
   const [hud, setHud] = useState<{ journey: AtlasJourney; line: string } | null>(null)
   const [logbook, setLogbook] = useState<boolean | null>(null)   // null: open only where there is room for it
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -58,8 +59,9 @@ export default function TravelAtlas() {
     setHud(null)
     setTravelled(null)
     setReplaying(false)
+    setChoosing(false)
   }
-  const close = () => { setPanel(null); setSpot(null); map.current?.picking(false) }
+  const close = () => { setPanel(null); setSpot(null); setChoosing(false); map.current?.picking(false) }
 
   const openPlace = (id: string, places = byId) => {
     const place = places[id]
@@ -68,7 +70,8 @@ export default function TravelAtlas() {
     close()
     setPanel({ type: 'place', id })
     if (innerWidth <= 900) setLogbook(false)
-    map.current?.flyTo(place)
+    // Somewhere with close neighbours needs to come nearer, or their pins sit on top of each other
+    map.current?.flyTo(place, crowded(place, Object.values(places)) ? 9 : undefined)
   }
 
   // A tap on the map (or a search result) while adding a place: move the pin there and fill in what is known
@@ -85,6 +88,7 @@ export default function TravelAtlas() {
       place: id => { if (!replaying && panel?.type !== 'new') openPlace(id) },
       mapClick: (lng, lat) => {
         if (replaying) return
+        setChoosing(false)
         if (panel?.type === 'new') void pick(lng, lat)
         else if (panel?.type === 'place') close()
       },
@@ -129,14 +133,27 @@ export default function TravelAtlas() {
     const finished = await map.current.play(journey, byId, {
       pause: 1050,
       logOpen: innerWidth > 900 && logOpen(),
-      legMs: leg => (leg.mode === 'foot' ? 2800 : leg.mode === 'horse' ? 2400 : Math.max(1800, 3600 / journey.legs.length)),
+      legMs: leg => (leg.mode === 'foot' ? 2800 : leg.mode === 'horse' ? 2400 : leg.mode === 'scooter' ? 1300 : Math.max(1800, 3600 / journey.legs.length)),
     })
     if (finished && run === seq.current) map.current?.arrive()
   }
 
-  const replay = async () => {
+  const years = travelYears(atlas.journeys)
+
+  // Replay stops what is playing; otherwise it offers the years, unless there is only one to offer
+  const replayTapped = () => {
     if (replaying) { stop(); map.current?.home(); return }
-    if (!map.current || atlas.journeys.length === 0) { toast('No journeys to replay yet'); return }
+    if (years.length < 2) { void replay(); return }
+    if (choosing) { setChoosing(false); return }
+    stop()
+    close()
+    setLogbook(false)
+    setChoosing(true)
+  }
+
+  const replay = async (year?: string) => {
+    const journeys = year ? atlas.journeys.filter(j => j.date.startsWith(year)) : atlas.journeys
+    if (!map.current || journeys.length === 0) { toast('No journeys to replay yet'); return }
     stop()
     close()
     const run = seq.current
@@ -145,8 +162,8 @@ export default function TravelAtlas() {
     setReplaying(true)
     setTravelled([])
     const seen: Leg[] = []
-    for (const [n, journey] of atlas.journeys.entries()) {
-      setHud({ journey, line: `${n + 1} of ${atlas.journeys.length}, ${howTravelled(journey)}` })
+    for (const [n, journey] of journeys.entries()) {
+      setHud({ journey, line: `${year ? `${year}: ` : ''}${n + 1} of ${journeys.length}, ${howTravelled(journey)}` })
       const finished = await map.current.play(journey, byId, {
         pause: 900,
         logOpen: false,
@@ -235,11 +252,18 @@ export default function TravelAtlas() {
       </div>
 
       <div className="at-dock">
-        <button type="button" data-tool="replay" className={replaying ? 'running' : undefined} onClick={replay}>{replaying ? 'Stop' : 'Replay'}</button>
+        <button type="button" data-tool="replay" className={replaying ? 'running' : undefined} aria-expanded={choosing || undefined} onClick={replayTapped}>{replaying ? 'Stop' : 'Replay'}</button>
         <button type="button" data-tool="log" aria-expanded={logbook ?? undefined} onClick={() => { if (!logOpen()) close(); else if (!replaying) stop(); setLogbook(!logOpen()) }}>Logbook</button>
         {admin && <button type="button" data-tool="surprise" onClick={surprise}>Surprise me</button>}
         {admin && <button type="button" data-tool="add" className={panel?.type === 'new' ? 'on' : undefined} onClick={startAdding}>Add place</button>}
       </div>
+
+      {choosing && (
+        <div className="at-years" role="group" aria-label="Replay which year">
+          <button type="button" onClick={() => void replay()}>All</button>
+          {years.map(year => <button key={year} type="button" onClick={() => void replay(year)}>{year}</button>)}
+        </div>
+      )}
 
       <div className="at-zoom">
         <button type="button" aria-label="Zoom in" onClick={() => map.current?.zoomIn()}>+</button>
