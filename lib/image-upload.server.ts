@@ -18,7 +18,7 @@ const KINDS: Kind[] = [
  * Admin-only image upload into a public Storage bucket. The size is checked before the file is read into memory, and
  * the type comes from the file's own first bytes, not from what the browser claims.
  */
-export async function handleImageUpload(req: Request, opts: { bucket: string; allowGif?: boolean; missingBucketMessage?: string }) {
+export async function handleImageUpload(req: Request, opts: { bucket: string; folder?: string; allowGif?: boolean; missingBucketMessage?: string }) {
   if (!(await isAdmin())) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
   const form = await req.formData().catch(() => null)
@@ -32,7 +32,7 @@ export async function handleImageUpload(req: Request, opts: { bucket: string; al
     return Response.json({ error: `Only JPEG, PNG, WebP${opts.allowGif ? ' and GIF' : ''} images are allowed` }, { status: 400 })
   }
 
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${kind.ext}`
+  const filename = `${opts.folder ? `${opts.folder}/` : ''}${Date.now()}-${Math.random().toString(36).slice(2)}.${kind.ext}`
   const { error } = await storage.storage.from(opts.bucket).upload(filename, buffer, { contentType: kind.type, upsert: false })
   if (error) {
     if (opts.missingBucketMessage && /bucket not found/i.test(error.message)) return Response.json({ error: opts.missingBucketMessage }, { status: 503 })

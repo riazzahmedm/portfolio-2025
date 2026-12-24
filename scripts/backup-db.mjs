@@ -28,7 +28,10 @@ const TABLES = [
   'places', 'place_visits', 'blog_posts', 'art_pieces',
   'shop_categories', 'shop_tags', 'shop_products', 'shop_product_tags', 'shop_variants',
   'shop_orders', 'shop_order_items', 'shop_bundle_deals', 'shop_coupons', 'shop_settings', 'shop_events',
+  'travel_places', 'travel_journeys',
 ]
+// Tables added later: until their SQL has been run they are skipped, so the weekly backup does not fail
+const OPTIONAL = new Set(['travel_places', 'travel_journeys'])
 const BUCKETS = ['blog-images', 'shop-images', 'place-photos']
 
 const base = process.argv[2] ? resolve(process.argv[2].replace(/^~/, homedir())) : process.cwd()
@@ -43,7 +46,10 @@ for (const table of TABLES) {
   const all = []
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db.from(table).select('*').range(from, from + 999)
-    if (error) { problems.push(`${table}: ${error.message}`); break }
+    if (error) {
+      if (!(OPTIONAL.has(table) && error.code === 'PGRST205')) problems.push(`${table}: ${error.message}`)
+      break
+    }
     all.push(...(data ?? []))
     if (!data || data.length < 1000) break
   }

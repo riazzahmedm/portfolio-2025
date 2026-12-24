@@ -1,0 +1,235 @@
+/* Destinations (/travel): a paper atlas on the hub's cutting mat. Everything sits under .atlas. */
+.atlas { --ink: #3a2a1c; --card: #f8f0da; --red: #a5302a; --pencil: #2f5578; --mat: #2e5b45;
+  --sc: var(--ff-atlas-sc), Georgia, serif; --hand: var(--ff-hand), cursive;
+  position: fixed; inset: 0; overflow: hidden; background: var(--mat); color: var(--ink); font-family: var(--ff-atlas), Georgia, serif; }
+.atlas h1, .atlas h2, .atlas p { margin: 0; }
+.atlas button { font: inherit; color: inherit; cursor: pointer; }
+.atlas :focus-visible { outline: 2px solid #ffd23a; outline-offset: 2px; }
+.at-mat { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.14), transparent 60%),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 1px, transparent 1px 100px), repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0 1px, transparent 1px 100px),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 20px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 20px), var(--mat); }
+/* MapLibre sets position:relative on its container, so this one has to insist */
+.atlas .at-map { position: absolute; inset: 0; background: transparent; }
+.at-grain { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .28; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.atlas .maplibregl-ctrl-attrib { background: rgba(248,240,218,.85); font-size: 10px; }
+.at-sheet { background: var(--card); box-shadow: 0 2px 2px rgba(0,0,0,.18), 0 10px 26px rgba(0,0,0,.3); }
+
+/* title: the front of a folded map (the wrapper casts the shadow, since a clipped card cannot) */
+.at-title-shade { position: absolute; top: 16px; left: 16px; z-index: 5; filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.at-title { width: 310px; padding: 22px 18px 20px; text-align: center; transform: rotate(-2.5deg);
+  background: linear-gradient(90deg, rgba(80,50,20,0) 0, rgba(80,50,20,.16) 33.2%, rgba(255,252,235,.5) 33.6%, rgba(80,50,20,0) 50%, rgba(80,50,20,.14) 66.4%, rgba(255,252,235,.5) 66.8%, rgba(80,50,20,0) 100%), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20140%22%20stroke%3D%22%233a2a1c%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%235f8a80%22%20stroke-width%3D%222%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M0%2096%20C30%2082%2044%20104%2072%2092%20C100%2080%2096%2058%20128%2062%20C160%2066%20158%2096%20190%20100%20C224%20104%20232%2080%20262%2086%20L300%2080%22/%3E%3Cpath%20d%3D%22M14%2020%20C34%2034%2060%2018%2074%2034%20C88%2050%2070%2066%2050%2060%22/%3E%3C/g%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a5302a%22%20stroke-width%3D%222.4%22%20stroke-dasharray%3D%226%206%22%3E%3Cpath%20d%3D%22M22%20122%20C60%2096%2096%20134%20140%20112%20C188%2088%20214%20132%20262%2034%22/%3E%3C/g%3E%3Cpath%20d%3D%22M256%2026%20L270%2040%20M270%2026%20L256%2040%22%20stroke%3D%22%23a5302a%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%22122%22%20r%3D%225%22%20fill%3D%22%23a5302a%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M222%20122%20l12%20-18%20l8%2012%20l6%20-8%20l12%2014%22%20fill%3D%22none%22%20stroke%3D%22%236d4c2c%22%20stroke-width%3D%222%22%20opacity%3D%22.6%22/%3E%3C/svg%3E") center/100% 100% no-repeat, #efe0b8;
+  clip-path: polygon(0 5px, 33.3% 0, 66.6% 5px, 100% 0, 100% calc(100% - 5px), 66.6% 100%, 33.3% calc(100% - 5px), 0 100%); }
+.atlas .at-title h1 { display: inline-block; font: 400 31px/1 var(--sc); letter-spacing: .04em; background: #fbf4df; border: 1.5px solid var(--ink); outline: 3px double var(--ink); outline-offset: -6px; padding: 8px 16px 6px; }
+.atlas .at-title p { margin-top: 6px; font-style: italic; font-size: 14px; text-shadow: 0 0 4px #efe0b8, 0 0 4px #efe0b8; }
+.at-tally { display: inline-flex; gap: 16px; margin-top: 4px; padding: 2px 12px 4px; background: rgba(251,244,223,.92); border-radius: 4px; }
+.at-tally span { font: 700 17px/1 var(--hand); }
+.at-tally b { display: block; font-size: 30px; line-height: 1; }
+.at-tally .v { color: var(--red); }
+.at-tally .w { color: var(--pencil); }
+
+/* filters: a drawn globe, boot and paper plane */
+.at-filters { position: absolute; top: 12px; right: 14px; z-index: 5; display: flex; gap: 10px; }
+.atlas .at-filters button { width: 66px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 1px; color: #fdf3dc; font: 700 19px/1 var(--hand); -webkit-text-stroke: 3.5px #33241a; paint-order: stroke fill; filter: grayscale(.85) opacity(.72); }
+.at-filters button::before { content: ''; width: 50px; height: 50px; background: center/contain no-repeat; }
+.at-filters [data-f=all]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%2224%22%20fill%3D%22%238ec5e0%22/%3E%3Cpath%20d%3D%22M14%2016%20C22%2010%2030%2014%2027%2021%20C25%2027%2017%2024%2015%2031%20C13%2036%208%2034%207%2030%20C7%2024%2010%2019%2014%2016Z%20M34%2030%20C40%2026%2049%2029%2047%2036%20C45%2042%2039%2040%2037%2047%20C34%2052%2030%2045%2032%2040%20C33%2037%2031%2033%2034%2030Z%20M38%209%20C44%2011%2049%2015%2051%2020%20C46%2022%2040%2019%2038%209Z%22%20fill%3D%22%238fb35e%22/%3E%3Cpath%20d%3D%22M6.4%2030%20C20%2036%2040%2036%2053.6%2030%20M30%206%20C20%2018%2020%2042%2030%2054%22%20fill%3D%22none%22%20stroke-width%3D%221.4%22%20opacity%3D%22.55%22/%3E%3C/svg%3E"); }
+.at-filters [data-f=visited]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%209%20L33%208%20C33%2018%2034%2025%2039%2030%20C45%2035%2054%2034%2054%2043%20L54%2046%20L12%2047%20C10%2038%2012%2030%2015%2025%20C17%2019%2017%2014%2017%209Z%22%20fill%3D%22%23b5722f%22/%3E%3Cpath%20d%3D%22M11%2047%20L55%2046%20L55%2052%20C54%2054%2052%2054%2050%2054%20L14%2055%20C12%2054.6%2011%2053%2011%2051Z%22%20fill%3D%22%234a3a2c%22/%3E%3Cpath%20d%3D%22M33%2015%20L26%2018%20M34%2021%20L27%2024%20M36%2027%20L29%2030%22%20fill%3D%22none%22%20stroke%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M17%209%20L33%208%20L33%2013%20L17%2014Z%22%20fill%3D%22%23a5302a%22/%3E%3C/svg%3E"); }
+.at-filters [data-f=wishlist]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2027%20L55%208%20L44%2050%20L30%2039%20Z%22%20fill%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M55%208%20L23%2034%20L24%2051%20L30%2039%22%20fill%3D%22%23d9e6ee%22/%3E%3Cpath%20d%3D%22M5%2045%20C10%2043%2014%2045%2017%2048%20M9%2055%20C13%2052%2017%2053%2020%2055%22%20fill%3D%22none%22%20stroke-dasharray%3D%223%205%22/%3E%3C/svg%3E"); }
+.atlas .at-filters button[aria-pressed=true] { filter: none; font-size: 23px; }
+.atlas .at-filters button:hover { filter: none; }
+.at-filters button[aria-pressed=true]::before { width: 62px; height: 62px; }
+
+/* bottom row: things you would pack */
+.at-dock { position: absolute; left: 16px; bottom: 14px; z-index: 5; display: flex; align-items: flex-end; gap: 14px; }
+.atlas .at-dock button { width: 86px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; color: #fdf3dc; font: 700 19px/1 var(--hand); text-shadow: 0 2px 3px rgba(0,0,0,.45); -webkit-text-stroke: 3.5px #33241a; paint-order: stroke fill; -webkit-tap-highlight-color: transparent; }
+.at-dock button::before { content: ''; width: 62px; height: 62px; background: center/contain no-repeat; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.at-dock [data-tool=replay]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%2225%22%20fill%3D%22%237d9bb5%22/%3E%3Cg%20fill%3D%22%23fbf4df%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2215%22%20r%3D%226.4%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2226%22%20r%3D%226.4%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2243%22%20r%3D%226.4%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2243%22%20r%3D%226.4%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2226%22%20r%3D%226.4%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%224.6%22%20fill%3D%22%23a5302a%22/%3E%3C/svg%3E"); }
+.at-dock [data-tool=log]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%208%20L45%206.6%20C48%206.8%2049%208.6%2049%2011%20L49.6%2050%20C49.4%2053%2048%2054%2045%2054.2%20L13%2055%20C10.6%2054.4%2010%2053%2010%2050%20L9.4%2013%20C9.6%2010%2010%209%2012%208Z%22%20fill%3D%22%239a6330%22/%3E%3Cpath%20d%3D%22M17%208%20L17.6%2054.6%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M38%206.8%20L38.8%2054.4%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%224%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M23%2017%20L33%2016.6%20L33.4%2027%20L23.4%2027.4Z%22%20fill%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M26%2054.6%20L26%2059%20L29%2056.6%20L32%2059%20L32%2054.4%22%20fill%3D%22%23a5302a%22/%3E%3C/svg%3E"); }
+.at-dock [data-tool=surprise]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%2013%20L44%208.6%20C48%208.4%2050%2010.4%2050.6%2014%20L54%2039%20C54%2043%2052%2045.4%2048%2046%20L23%2051.6%20C19%2052%2016.6%2050%2016%2046.4%20L11.4%2020%20C11.4%2016%2013.4%2014%2017%2013Z%22%20fill%3D%22%23fbf4df%22/%3E%3Cg%20fill%3D%22%23a5302a%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2221.6%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2242.6%22%20cy%3D%2217.8%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2232.6%22%20cy%3D%2230%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2224.4%22%20cy%3D%2242.4%22%20r%3D%223.6%22/%3E%3Ccircle%20cx%3D%2244.6%22%20cy%3D%2238.4%22%20r%3D%223.6%22/%3E%3C/g%3E%3C/svg%3E"); }
+.at-dock [data-tool=add]::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20stroke%3D%22%2333241a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2254%22%20rx%3D%2213%22%20ry%3D%223.6%22%20fill%3D%22%2300000033%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M30%2053%20C20%2039%2013%2032%2013.4%2022.6%20C14%2012.6%2021%206%2030.2%206%20C40%206.2%2046.8%2013%2046.6%2022.8%20C46.4%2032%2039.6%2039.4%2030%2053Z%22%20fill%3D%22%23c4483f%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2222.6%22%20r%3D%2210%22%20fill%3D%22%23fbf4df%22/%3E%3Cpath%20d%3D%22M30%2017%20L30.2%2028.4%20M24.4%2022.8%20L35.8%2022.6%22%20fill%3D%22none%22%20stroke-width%3D%223.2%22/%3E%3C/svg%3E"); }
+.at-dock [data-tool=replay]:hover::before, .at-dock [data-tool=replay].running::before { animation: at-spin 1.4s linear infinite; }
+.at-dock [data-tool=log]:hover::before { animation: at-wiggle .5s ease-in-out infinite alternate; }
+.at-dock [data-tool=surprise]:hover::before { animation: at-roll .7s ease-in-out infinite; }
+.at-dock [data-tool=add]:hover::before, .at-dock [data-tool=add].on::before { animation: at-hop .45s ease-in-out infinite alternate; }
+
+/* zoom magnifiers and compass */
+.at-zoom { position: absolute; left: 16px; top: 50%; z-index: 4; display: flex; flex-direction: column; gap: 14px; transform: translateY(-50%); }
+.atlas .at-zoom button { position: relative; width: 38px; height: 38px; border: 3px solid var(--ink); border-radius: 50%; background: #c4dbe0; font: 700 22px/1 var(--hand); }
+.at-zoom button::after { content: ''; position: absolute; right: -9px; bottom: -6px; width: 13px; height: 5px; border-radius: 3px; background: var(--ink); transform: rotate(45deg); }
+.at-compass { position: absolute; left: 14px; bottom: 122px; width: 76px; height: 76px; z-index: 3; pointer-events: none; }
+.at-north, .at-stamp .sc { font-family: var(--sc); }
+.at-stamp .hand { font-family: var(--hand); font-weight: 700; }
+
+/* pins, passed-through dots, journey counts, doodles */
+/* where they crowd together, a place you went to sits above one you only passed */
+.atlas .via { z-index: 1; }
+.atlas .pin { z-index: 2; }
+.atlas .pin { display: grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
+.atlas .pin svg { width: 34px; height: 34px; overflow: visible; transition: transform .2s; }
+.atlas .pin:hover svg { transform: scale(1.2); }
+.atlas .pin.wishlist svg { animation: at-bob 2.8s ease-in-out infinite; }
+.atlas .pin .name, .atlas .via span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; padding: 0 7px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.3); font: 700 17px var(--hand); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.atlas .pin:hover .name, .atlas .near .pin .name, .atlas .pin.open .name, .atlas .via:hover span, .atlas .near .via span { opacity: 1; }
+.atlas .via { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); cursor: pointer; }
+.atlas .via span { top: 14px; font-size: 15px; }
+.atlas .count { padding: 1px 6px; border: 1px solid var(--ink); border-radius: 9px; background: var(--card); font: 700 17px/1 var(--hand); pointer-events: none; }
+.atlas .doodle { width: 74px; opacity: .75; pointer-events: none; }
+
+/* the pin not yet saved */
+.atlas .draft { width: 26px; height: 26px; border: 3px dashed var(--red); border-radius: 50%; background: radial-gradient(circle, var(--red) 0 4px, rgba(248,240,218,.85) 5px); animation: at-bob 1.2s ease-in-out infinite; pointer-events: none; }
+
+/* the index card, also used by the admin forms */
+.at-card { position: absolute; right: 16px; bottom: 40px; z-index: 7; width: min(340px, calc(100% - 32px)); max-height: calc(100% - 140px); overflow: auto; padding: 22px 20px 18px;
+  background-image: repeating-linear-gradient(transparent 0 25px, rgba(47,85,120,.16) 25px 26px); background-attachment: local; animation: at-card .3s cubic-bezier(.2,.8,.2,1) both; }
+.at-card .tape { position: absolute; top: 0; left: 50%; width: 74px; height: 14px; margin-left: -37px; background: rgba(222,205,150,.78); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.atlas .at-card .x { position: absolute; top: 6px; right: 10px; border: 0; background: none; font: 700 26px var(--hand); }
+.atlas .at-card h2 { font: 400 29px/1.05 var(--sc); padding-right: 22px; }
+.at-card .country { font-style: italic; font-size: 15px; }
+.atlas .at-card .note { margin-top: 10px; font: 500 22px/1.15 var(--hand); }
+.at-card a { color: var(--pencil); font: 700 19px var(--hand); }
+.at-card .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.at-card .mark { display: inline-block; margin-top: 10px; padding: 2px 10px; border: 2px solid currentColor; transform: rotate(-3deg); font: 400 15px var(--sc); }
+.at-card .mark.visited { color: var(--red); }
+.at-card .mark.wish { color: var(--pencil); border-style: dashed; }
+.at-card .times { max-height: 96px; margin-top: 8px; overflow: auto; font: 700 18px/1.2 var(--hand); }
+.at-card .photos { display: flex; gap: 12px; overflow-x: auto; margin: 0 0 12px; padding: 4px 6px 10px; }
+.at-card .photo { position: relative; flex: 0 0 86%; height: 160px; background: #fff; border: 7px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.22); transform: rotate(-2deg); }
+.at-card .photo:only-child { flex-basis: 100%; }
+.at-card .photo img { object-fit: cover; }
+
+.atlas .at-ticket { padding: 9px 13px; border: 1px solid var(--ink); outline: 1px dashed rgba(58,42,28,.55); outline-offset: -5px; background: var(--card); font: 400 15px var(--sc); }
+.atlas .at-ticket.pri, .atlas .at-ticket[aria-pressed=true] { background: var(--red); color: #fdf3dc; outline-color: rgba(253,243,220,.6); }
+.atlas .at-ticket:disabled { opacity: .6; cursor: default; }
+
+.at-card .field { display: block; width: 100%; margin-top: 8px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 500 21px var(--hand); color-scheme: light; }
+.at-card textarea.field { resize: vertical; }
+.at-card .labelled { display: block; margin-top: 10px; font-style: italic; font-size: 14px; }
+.at-card .labelled .field { margin-top: 0; }
+.at-card .search { display: flex; align-items: flex-end; gap: 8px; }
+.at-card .hits { margin: 6px 0 0; padding: 0; list-style: none; max-height: 150px; overflow: auto; font-size: 14px; }
+.atlas .at-card .hits button { width: 100%; padding: 6px 2px; border: 0; border-bottom: 1px dashed rgba(58,42,28,.4); background: none; text-align: left; }
+.at-card fieldset { margin: 12px 0 0; padding: 4px 0 8px; border: 0; border-left: 3px dashed rgba(165,48,42,.5); padding-left: 10px; }
+.at-card .thumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.at-card .thumbs label { cursor: pointer; }
+.at-card .thumb { position: relative; width: 62px; height: 62px; border: 4px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); }
+.at-card .thumb img { object-fit: cover; }
+.atlas .at-card .thumb button { position: absolute; top: -10px; right: -10px; z-index: 1; width: 22px; height: 22px; border: 1px solid var(--ink); border-radius: 50%; background: var(--card); line-height: 1; }
+
+/* logbook */
+/* one thing at a time on the right-hand side: a card or form takes the logbook's place */
+.atlas:has(.at-card) .at-log { display: none; }
+.at-log { position: absolute; top: 122px; right: 16px; bottom: 44px; z-index: 5; width: 308px; display: flex; flex-direction: column; padding: 14px 0 6px; transform: rotate(.6deg); background-image: linear-gradient(90deg, transparent 46px, rgba(165,48,42,.4) 46px 47px, transparent 47px); }
+.at-log.hidden { display: none; }
+.atlas .at-log h2 { padding: 0 18px 4px 56px; font: 400 24px/1 var(--sc); }
+.at-log .km { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 16px 8px 56px; border-bottom: 2px solid var(--ink); font: 700 17px/1.15 var(--hand); }
+.at-log .key { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 16px 6px 56px; border-bottom: 1px solid rgba(58,42,28,.3); font-style: italic; font-size: 12px; }
+.at-log .key i { display: inline-block; width: 20px; height: 0; margin-right: 4px; vertical-align: middle; border-top: 3px solid; }
+.at-log ol { flex: 1; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.at-log li { position: relative; }
+.atlas .at-log .entry { display: grid; grid-template-columns: 46px 1fr; width: 100%; padding: 7px 28px 7px 0; border: 0; border-bottom: 1px solid rgba(47,85,120,.2); background: none; text-align: left; font-size: 14px; line-height: 1.3; }
+.atlas .at-log .entry:hover, .atlas .at-log .entry.on { background: rgba(165,48,42,.09); }
+.atlas .at-log .remove { position: absolute; top: 6px; right: 4px; border: 0; background: none; color: var(--red); font: 700 20px var(--hand); }
+.at-log .d { text-align: center; color: var(--red); font: 700 16px/1 var(--hand); }
+.at-log .d small { display: block; color: var(--ink); font-size: 12px; }
+.at-log .how { color: #6b5844; font-style: italic; font-size: 12px; }
+.atlas .at-log b, .atlas .at-hud b { display: inline-block; margin-right: 4px; vertical-align: -3px; line-height: 0; }
+.atlas .at-log b svg, .atlas .at-hud b svg { vertical-align: middle; }
+/* the still drawings show no dust, smoke or speed lines */
+.at-log .puff, .at-log .smoke, .at-log .trail, .at-hud .puff, .at-hud .smoke, .at-hud .trail { display: none; }
+
+/* replay and journey heading */
+.at-hud { position: absolute; top: 30px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 8px 28px 10px; text-align: center; white-space: nowrap; pointer-events: none; }
+.at-hud .yr { color: var(--red); font: 700 46px/1 var(--hand); }
+.at-hud .nm { font: 400 22px var(--sc); }
+.at-hud .ct { font-style: italic; font-size: 13px; }
+
+/* the travelling vehicle */
+.atlas .ride { width: 0; height: 0; z-index: 4; pointer-events: none; }
+.atlas .veh { position: absolute; transition: opacity .5s .9s; }
+.atlas .veh.arrived { opacity: 0; }
+.atlas .veh > svg { display: block; overflow: visible; filter: drop-shadow(0 0 1.5px #fbf4df) drop-shadow(0 0 1.5px #fbf4df) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.atlas .ride .spin { animation: at-spin .55s linear infinite; }
+.atlas .ride .spin.fast { animation-duration: .22s; }
+.atlas .ride .bob, .atlas .ride .hover { animation: at-jolt .42s ease-in-out infinite alternate; }
+.atlas .ride .hover { animation-duration: .6s; }
+.atlas .ride .puff { transform-box: fill-box; transform-origin: center; animation: at-puff .7s ease-out infinite; }
+.atlas .ride .puff.p2 { animation-delay: .35s; }
+.atlas .ride .smoke { transform-box: fill-box; transform-origin: center; animation: at-smoke 1.2s ease-out infinite; }
+.atlas .ride .smoke.s2 { animation-delay: .4s; }
+.atlas .ride .smoke.s3 { animation-delay: .8s; }
+.atlas .ride .prop { transform-box: fill-box; transform-origin: center; animation: at-prop .12s linear infinite alternate; }
+.atlas .ride .trail { stroke-dasharray: 6 5; animation: at-trail .4s linear infinite; }
+.atlas .ride .leg { transform-origin: 24px 40px; animation: at-step .8s ease-in-out infinite alternate; }
+.atlas .ride .leg.f { animation-delay: -.8s; }
+.atlas .ride .arm { transform-origin: 23px 24px; animation: at-swing .8s ease-in-out infinite alternate; }
+.atlas .ride .gallop { transform-box: fill-box; transform-origin: 50% 0; animation: at-gallop .34s ease-in-out infinite alternate; }
+.atlas .ride .gallop.f { animation-delay: -.34s; }
+.atlas .ride .rotor { transform-origin: 50px 6px; animation: at-rotor .13s linear infinite alternate; }
+
+/* the stamp */
+.at-stampwrap { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; pointer-events: none; }
+.at-stamp { width: min(280px, 64vw); color: var(--red); animation: at-thud 1.15s cubic-bezier(.2,.9,.3,1) both; }
+.at-stampwrap ~ .at-notice { display: none; }
+.atlas:has(.at-stampwrap) .at-map { animation: at-shake .22s .38s; }
+
+.atlas .at-notice { position: absolute; top: 45%; left: 50%; z-index: 6; width: min(360px, calc(100% - 32px)); padding: 14px 18px; transform: translate(-50%, -50%) rotate(-1deg); text-align: center; font: 700 20px/1.25 var(--hand); }
+
+/* the shared back button, redrawn as a signpost to match the rest of the kit, and moved clear of the bottom row */
+body:has(.atlas) .hub-fab-wrap { top: 184px; bottom: auto; }
+body:has(.atlas) .hub-fab { flex-direction: column; gap: 0; width: 66px; height: auto; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fdf3dc; font: 700 19px/1 var(--ff-hand), cursive; -webkit-text-stroke: 3.5px #33241a; paint-order: stroke fill; -webkit-tap-highlight-color: transparent; }
+body:has(.atlas) .hub-fab svg { display: none; }
+body:has(.atlas) .hub-fab::before { content: ''; width: 58px; height: 58px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke='%2333241a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 26 L29.4 57 L36.6 57.4 L36 26 Z' fill='%238a5a32'/%3E%3Cpath d='M5 20 L18 7.6 L55.6 9 C57.4 9.4 58.2 10.6 58 12.6 L57.2 27.4 C57 29.4 56 30.4 54.2 30.2 L18 31.4 Z' fill='%23d9a55b'/%3E%3Cpath d='M20 14.6 L34 14.2 M38 24.8 L51 24.4' fill='none' stroke-width='1.3' opacity='.55'/%3E%3Ccircle cx='20' cy='19.4' r='1.6' fill='%2333241a' stroke='none'/%3E%3Ccircle cx='51.6' cy='19' r='1.6' fill='%2333241a' stroke='none'/%3E%3Cpath d='M19 58.4 C22 52 25 53 25.4 58 C27 51 31 52 31 58.4 M36 58.6 C38 51.6 42 53 41.6 58 C44 53 47 54 48 58.6' fill='none' stroke='%234d6b34' stroke-width='2.2'/%3E%3C/svg%3E") center/contain no-repeat; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); transform-origin: 50% 90%; }
+body:has(.atlas) .hub-fab:hover::before, body:has(.atlas) .hub-fab:focus-visible::before { animation: at-wiggle .5s ease-in-out infinite alternate; }
+body:has(.atlas) .hub-fab:focus-visible { outline: 2px solid #ffd23a; outline-offset: 2px; }
+
+@keyframes at-spin { to { transform: rotate(360deg); } }
+@keyframes at-wiggle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes at-roll { 50% { transform: translateY(-10px) rotate(180deg); } 100% { transform: rotate(360deg); } }
+@keyframes at-hop { to { transform: translateY(-9px); } }
+@keyframes at-bob { 50% { transform: translateY(-4px); } }
+@keyframes at-card { from { opacity: 0; transform: translateY(30px) rotate(3deg); } to { opacity: 1; transform: rotate(.8deg); } }
+@keyframes at-jolt { from { transform: translateY(-.8px); } to { transform: translateY(1px); } }
+@keyframes at-puff { from { transform: translate(4px,0) scale(.5); opacity: 1; } to { transform: translate(-9px,-4px) scale(1.3); opacity: 0; } }
+@keyframes at-smoke { from { transform: translate(0,4px) scale(.5); opacity: 1; } to { transform: translate(-22px,-14px) scale(1.5); opacity: 0; } }
+@keyframes at-prop { to { transform: scaleY(.25); } }
+@keyframes at-trail { to { stroke-dashoffset: 22; } }
+@keyframes at-step { from { transform: rotate(24deg); } to { transform: rotate(-22deg); } }
+@keyframes at-swing { from { transform: rotate(9deg); } to { transform: rotate(-11deg); } }
+@keyframes at-gallop { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+@keyframes at-rotor { to { transform: scaleX(.16); } }
+@keyframes at-thud { 0% { opacity: 0; transform: rotate(-14deg) scale(2.6); } 34% { opacity: 1; transform: rotate(-14deg) scale(.94); } 42% { transform: rotate(-14deg) scale(1.03); } 52% { transform: rotate(-14deg) scale(1); } 84% { opacity: 1; } 100% { opacity: 0; transform: rotate(-14deg) scale(1); } }
+@keyframes at-shake { 25% { transform: translate(-4px,3px); } 50% { transform: translate(4px,-3px); } 75% { transform: translate(-2px,-2px); } }
+
+/* the logbook only opens by itself where there is room beside the map */
+@media (max-width: 1100px) { .at-log.auto { display: none; } }
+
+@media (max-width: 900px) {
+  .at-log { left: 12px; right: 12px; top: auto; bottom: 120px; width: auto; height: 52%; transform: none; }
+  .at-zoom, .at-compass { display: none; }
+  .at-hud { top: auto; bottom: 124px; width: calc(100% - 24px); padding: 6px 12px 8px; white-space: normal; }
+  .at-hud .yr { font-size: 30px; }
+  .at-hud .nm { font-size: 18px; }
+}
+@media (max-width: 700px) {
+  .at-title-shade { top: 10px; left: 8px; }
+  .at-title { width: 188px; padding: 14px 6px 12px; }
+  .atlas .at-title h1 { font-size: 20px; padding: 6px 8px 4px; }
+  .atlas .at-title p { display: none; }
+  .at-tally { gap: 6px; padding: 1px 4px 2px; }
+  .at-tally span { font-size: 14px; }
+  .at-tally b { font-size: 24px; }
+  .at-filters { top: 8px; right: 4px; gap: 2px; }
+  .atlas .at-filters button { width: 54px; font-size: 16px; }
+  .atlas .at-filters button[aria-pressed=true] { font-size: 18px; }
+  .at-filters button::before { width: 40px; height: 40px; }
+  .at-filters button[aria-pressed=true]::before { width: 48px; height: 48px; }
+  .at-dock { left: 4px; right: 4px; bottom: 36px; justify-content: space-around; gap: 0; }
+  .atlas .at-dock button { width: 84px; font-size: 17px; }
+  .at-dock button::before { width: 52px; height: 52px; }
+  .at-card { left: 12px; right: 12px; bottom: 24px; width: auto; max-height: 70%; }
+  body:has(.atlas) .hub-fab-wrap { top: 126px; left: 8px; }
+  body:has(.atlas) .hub-fab::before { width: 50px; height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas .ride *, .atlas .pin.wishlist svg, .atlas .draft, body:has(.atlas) .hub-fab::before, .at-dock button::before, .at-card, .atlas:has(.at-stampwrap) .at-map { animation: none !important; }
+  .at-stamp { animation-duration: .8s; }
+}

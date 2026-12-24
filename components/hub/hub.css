@@ -54,7 +54,7 @@
   .hubx-sticker { margin-top: 1.1em; }
 }
 
-/* every object is a real link, except the destinations passport until its page exists */
+/* every object is a real link */
 .hubx-obj {
   position: relative;
   display: block;
@@ -158,7 +158,7 @@
 @keyframes hubx-thud { 0% { opacity: 0; transform: rotate(-30deg) scale(2.3); } 55% { opacity: 0.9; transform: rotate(-12deg) scale(0.93); } 75% { transform: rotate(-14deg) scale(1.04); } }
 @keyframes hubx-thud2 { 0% { opacity: 0; transform: rotate(-30deg) scale(2.3); } 55% { opacity: 0.9; transform: rotate(-12deg) scale(0.93); } 75% { transform: rotate(-14deg) scale(1.04); } }
 
-/* passport (Destinations, coming soon): an open booklet — navy cover, two cream pages with security print, a fold down the middle */
+/* passport (Destinations): an open booklet — navy cover, two cream pages with security print, a fold down the middle */
 .hubx-passport { display: grid; grid-template-columns: 1fr 1fr; align-self: center; padding: 0.35em; background: #1f2a4d; border-radius: 0.7em; transform: rotate(-1.4deg); }
 .hubx-page { position: relative; min-width: 0; min-height: 9.6em; padding: 0.8em 0.6em 0.6em; overflow: hidden; background-color: #f1e7cf; background-image: repeating-radial-gradient(circle at 50% 120%, transparent 0 9px, rgba(120, 100, 60, 0.11) 9px 10px); }
 .hubx-page:first-child { display: flex; flex-direction: column; border-radius: 0.45em 0 0 0.45em; box-shadow: inset -14px 0 14px -10px rgba(60, 40, 10, 0.45); }
@@ -170,7 +170,7 @@
 .hubx-entry em { display: block; font-style: normal; font-size: 0.62em; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; }
 .hubx-passport .hubx-stamp { position: absolute; right: 0.3em; bottom: 0.3em; width: 5.6em; height: 5.6em; transform: rotate(-14deg); color: #a92f1f; opacity: 0.85; }
 .hubx-passport.in:not(.done) .hubx-stamp { animation: hubx-thud 0.7s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
-/* it goes nowhere yet, so a tap just stamps it again */
+/* a tap stamps it again on the way through */
 .hubx-passport.done:active .hubx-stamp { animation: hubx-thud2 0.7s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @container (max-width: 359px) { .hubx-passport h3 { font-size: 1.15em; } .hubx-entry em { display: none; } }
 

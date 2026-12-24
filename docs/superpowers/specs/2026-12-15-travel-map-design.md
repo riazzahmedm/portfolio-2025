@@ -3,6 +3,35 @@
 Date: 2026-12-15. Status: draft for the owner's approval.
 Reference mockup (working, throwaway, sample data): [`assets/travel-map-mockup.html`](assets/travel-map-mockup.html). Open it in a browser to see and feel the intended look and behaviour.
 
+## Built on 24 December 2026
+
+Approved and built. Riaz added: **Add place and Surprise me are for the admin only** (visitors get Replay and Logbook), and visitors see **month and year only** for journeys. The mockups named below hold exact dates, so they are git-ignored and stay on Riaz's laptop. As built: tables `travel_places` and `travel_journeys`, `lib/travel-core.ts`, `lib/travel.server.ts`, `app/api/travel/`, `app/travel/`, `components/travel/`. Differences from the older text below: 3D terrain is switched off only under reduced motion or on devices reporting 2 GB of memory or less, and there is no terrain toggle. Added the same day: **car** and **horse** as ways of travelling, each with its own drawing, and a signpost in place of the shared Hub button on this page.
+
+## Changes on 24 December 2026 (these replace anything below that disagrees)
+
+- **Visibility (owner's answer):** everything is public. Visitors see visited and wishlist places at their exact pins. Writing stays admin-only.
+- **Look (owner's answer):** a hand-inked **paper atlas globe**, not the night globe. Reference: [`assets/travel-atlas-mockup.html`](assets/travel-atlas-mockup.html), approved.
+  - Parchment land, washed sea with an inked coastline, sepia hill shading with real 3D terrain, graticule, a ship and two sea creatures, a compass that turns with the map. The globe sits on the hub's cutting mat.
+  - Visited: a red postmark. Wishlist: a pencil ring with "?". The card is an index card with a taped photo. Filters are bookmark tabs; actions are ticket-stub buttons. Replay draws a dotted ink route.
+  - Fonts: IM Fell English for titles, Caveat for handwriting. Page title "Destinations", as on the hub passport.
+- **Basemap:** OpenFreeMap vector tiles with our own style (no key; attribution shown), plus Terrarium elevation tiles. This settles the CARTO licence question.
+- **Close-up limits:** terrain exaggeration 1.15, maximum zoom 11 and pitch 62. Closer than that the camera ends up inside the mountains.
+- **Hub:** the passport in `components/hub/HubDesk.tsx` becomes the link to `/travel` and loses its "Coming soon" stamp (there is no `app/hub` tile to add).
+- **Conventions:** the system cursor, like every other page.
+
+## Journeys (added 24 December 2026)
+
+Riaz sent his travel list (December 2025 to October 2026) and asked to see it on the atlas. Reference: [`assets/travel-atlas-journeys-mockup.html`](assets/travel-atlas-journeys-mockup.html).
+
+- **Controls (chosen 24 December):** the "travel kit" drawn objects (film reel, journal, die, map pin) for the bottom row, with no glow behind them (labels have a thin ink outline). Riaz turned down a signpost, passport stamps, a compass menu, a departures board and pen notes.
+- **Title and filters (chosen 24 December):** the title "Destinations" is the front of a folded map (creased paper, dotted route, ✕, slight tilt). The filters All, Been and To go are a drawn globe, boot and paper plane. These replace the bookmark tabs.
+- **Vehicles:** hand-drawn, animated, turned to face the way they travel.
+- **What it adds:** journeys (date, from, to, way of travelling) drawn as routes: flight, bus or road, train, on foot or horse, helicopter. A logbook lists them; tapping one draws it with a moving vehicle. Replay plays all of them in order. This replaces the "no route lines" non-goal below.
+- **Places come from journeys:** a place card shows how often Riaz arrived there. Bengaluru, Delhi, Neral and Pheriche are treated as passed through (a dot, not counted as visited).
+- **Sources:** Riaz's list, with exact dates and extra legs for Chikmagalur, Lonavala and Everest from the three published blog posts.
+- **If approved:** it needs a second table (journeys and their legs) and admin controls to add a journey.
+- **Open:** dated journeys show a visitor Riaz's routine (which city he leaves from and when he is away). Options: exact dates, month only, or journeys private.
+
 ## Intent and the why
 Riaz wants every place he has been, and every place he wants to go, marked on one interactive 3D map on his site. It should feel made, not templated: a dark globe you can spin and zoom into real terrain, where visited places glow, wishlist places pulse like beacons, and **marking a wishlist place as visited is a small ceremony** (the Riaz stamp lands, the pin fills, the camera flies in). It is partly a personal record of where he has been, partly something to show off. The data (the old database) was lost once; this is part of rebuilding the site into something he is proud of.
 

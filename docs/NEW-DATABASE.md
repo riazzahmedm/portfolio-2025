@@ -28,12 +28,13 @@ Use this when the database is lost or you need a fresh one. The old project (`lb
 4. The service_role key is a master key. It lives only in `.env.local` and Vercel. It never goes into the browser, the repo or a screenshot.
 
 ## 5. Check it
-Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. (Customer sign-in needs the email setup in section 3 and is tested separately.)
+Run the app (`npm run dev`) and open `/movies`, `/places`, `/blog`, `/shop`, `/travel`. They should load empty, with no errors. Sign in to `/admin` and add one test item to each area, then delete it. (Customer sign-in needs the email setup in section 3 and is tested separately.)
 
 ## 6. Bring the content back
 - **Movies and Watch Later:** export your data from Letterboxd (Settings, Import & Export, Export Your Data), then run `node --env-file=.env.local scripts/restore-letterboxd.mjs <unzipped folder>`. TMDB fills in posters and details. Personal vibes and notes are re-entered.
 - **Blog:** rewrite or paste the posts in `/blog/admin` and re-upload the photos. Short Everest day notes survive in `public/flythrough/ebc.html`.
 - **Art and shop:** upload the original artwork again and re-create the products and prices. Check your bank or UPI history for any real orders you need to follow up.
+- **Travel map:** `node --env-file=.env.local scripts/seed-travel.mjs --write` loads the places and journeys from `scripts/travel-seed.local.json`, a file git ignores (it holds exact dates). Without that file, restore `travel_places.json` and `travel_journeys.json` from a backup.
 - **Been there, lists, series:** re-enter (it goes quickly).
 
 ## 7. Protect it

@@ -1,5 +1,5 @@
 /** Sections that have a way back to the Hub. */
-export const SECTIONS = ['art', 'shop', 'movies', 'blog', 'places']
+export const SECTIONS = ['art', 'shop', 'movies', 'blog', 'places', 'travel']
 
 /**
  * True once the visit has moved between pages inside the site, so `history.back()` stays inside it. Tracked by the

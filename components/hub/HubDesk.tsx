@@ -168,12 +168,10 @@ export default function HubDesk({ data }: { data: HubData }) {
             </div>
           </Link>
 
-          {/* Not a link yet: the travel map is not built */}
-          <div className="hubx-obj hubx-passport hubx-span2">
+          <Link href="/travel" className="hubx-obj hubx-passport hubx-span2">
             <div className="hubx-page">
               <h3>Destinations</h3>
               <p>places been &amp; dreaming of</p>
-              <span className="hubx-sr">Coming soon</span>
               <span className="hubx-mrz" aria-hidden="true">P&lt;&lt;RIAZ&lt;&lt;NEXT&lt;STOP&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span>
             </div>
             <div className="hubx-page" aria-hidden="true">
@@ -181,11 +179,11 @@ export default function HubDesk({ data }: { data: HubData }) {
               <svg className="hubx-stamp" viewBox="0 0 100 100" fill="none" stroke="currentColor">
                 <circle cx="50" cy="50" r="46" strokeWidth="3" />
                 <circle cx="50" cy="50" r="38" strokeWidth="1" />
-                <text x="50" y="47" textAnchor="middle" fontFamily="var(--ff-display)" fontSize="14" fill="currentColor" stroke="none">COMING</text>
-                <text x="50" y="64" textAnchor="middle" fontFamily="var(--ff-display)" fontSize="14" fill="currentColor" stroke="none">SOON</text>
+                <text x="50" y="47" textAnchor="middle" fontFamily="var(--ff-display)" fontSize="14" fill="currentColor" stroke="none">BON</text>
+                <text x="50" y="64" textAnchor="middle" fontFamily="var(--ff-display)" fontSize="14" fill="currentColor" stroke="none">VOYAGE</text>
               </svg>
             </div>
-          </div>
+          </Link>
 
           <Link href="/places" className="hubx-obj hubx-loyalty hubx-span2">
             <div className="hubx-card-head">

@@ -13,6 +13,7 @@ One Next.js app that holds Riaz's portfolio and several personal "modules". Live
 | Shop | `/shop` | Original digital-art prints: cart, checkout with manual UPI payment, orders, customer sign-in by email code |
 | Movies | `/movies` (+ `/movies/[id]`, `/lists`, `/tracker`, `/wrapped`) | The watch log, Watch Later, curated lists, series progress, a yearly "Wrapped", Instagram story share cards |
 | Been there | `/places` (+ `/places/[id]`) | A timeline of cafes, restaurants, street food, activities and theatre visits, with a wishlist, search, filters and a By place view |
+| Destinations | `/travel` | A paper atlas globe of places visited and wished for, with a logbook of journeys and a replay |
 | Blog | `/blog` ("Field Notes") | Stories written in an admin editor; a post can carry an interactive trail map |
 | Art | `/art` | A gallery of digital art |
 | Trail map | `/flythrough/ebc` | A hand-drawn map of the Everest Base Camp trek that draws itself as you scroll (a standalone page in `public/`, not React) |

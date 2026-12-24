@@ -46,6 +46,7 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 | Movies | `logs`, `watchlist`, `movie_lists`, `movie_list_items`, `series_progress` | `logs` is the watch log (see Movies below). `watchlist` is "Watch Later". `movie_lists.is_public`; `movie_list_items` has `rank` for ordered lists; `series_progress` is unique per `tmdb_id` with a status of watching, on hold, dropped or completed |
 | Been there | `places`, `place_visits` (+ `logs` for theatre visits) | `places` is shared with Movies (a theatre is a place). `place_visits`: date, timing, vibe, note, `photos text[]`, `spend_per_head` (whole rupees), `must_order text[]`. A place is unique by kind, lower(name), lower(city) |
 | Blog | `blog_posts` | Has an optional `accent` (`#rrggbb`) |
+| Destinations | `travel_places`, `travel_journeys` | A journey's `legs` are JSON: from and to place ids, how, and the day |
 | Art | `art_pieces` | Ordered by `sort_order`, then `created_at` |
 | Shop | `shop_products`, `shop_variants`, `shop_categories`, `shop_tags`, `shop_product_tags`, `shop_orders`, `shop_order_items`, `shop_coupons`, `shop_bundle_deals`, `shop_settings`, `shop_events` | Order status: `pending_payment`, `payment_submitted`, `confirmed`, `shipped`, `delivered`, `cancelled`. Payment status: `unpaid`, `submitted`, `verified` (`lib/shop.types.ts`) |
 | Infra | `rate_limits` | `key`, `hits`, `window_start` |
@@ -96,6 +97,14 @@ All tables live in the one Supabase project. [`supabase/full-schema.sql`](../sup
 
 ### Portfolio (`/`) and case studies (`/work/[slug]`)
 The home page sections are in `components/sections/` and fed from `lib/data.ts` (`PROJECTS` and the rest). `lib/work.ts` adds the long-form brief and build notes per project; `generateStaticParams` pre-renders the case-study pages. To add a project, add it to `PROJECTS` and give it an entry in `DETAILS` in `lib/work.ts`.
+
+### Destinations (`/travel`)
+A full-screen MapLibre globe styled as a paper atlas, with OpenFreeMap tiles (no key) and AWS Terrarium elevation.
+
+- **One read:** `GET /api/travel` returns places and journeys through `buildAtlas` (`lib/travel-core.ts`), which cuts every date down to the month for visitors. It is never cached, because the answer depends on the cookie.
+- **Admin only:** Add place, Surprise me, editing, adding and deleting journeys, photo upload (`place-photos/travel/`) and place search (a proxy to OpenStreetMap's Nominatim, one request a second).
+- **Split:** `components/travel/atlas-map.ts` draws on the map (pins, routes, the moving vehicles, the camera); `TravelAtlas.tsx` owns the buttons, logbook, cards and forms.
+- **Before the SQL is run** the page shows an empty globe, and tells the admin what to run.
 
 ### Everest Base Camp trail map (`/flythrough/ebc`)
 A standalone page, `public/flythrough/ebc.html`: one SVG drawn by script, no libraries. The address keeps its old name so existing links still work (it replaced a three.js flythrough, which is in git history).

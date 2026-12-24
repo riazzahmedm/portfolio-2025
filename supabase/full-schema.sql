@@ -328,6 +328,36 @@ create table if not exists public.rate_limits (
 );
 
 
+-- ── Travel map (/travel): places on the globe and the journeys between them ──────────────────────
+create table if not exists public.travel_places (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  country    text,
+  lat        double precision not null check (lat between -90 and 90),
+  lng        double precision not null check (lng between -180 and 180),
+  status     text not null default 'wishlist' check (status in ('visited', 'wishlist', 'via')),   -- via = passed through
+  visited_on date,
+  note       text,
+  photos     text[] not null default '{}',                                                     -- in place-photos/travel/
+  blog_slug  text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists travel_places_unique_idx on public.travel_places (lower(name), lower(coalesce(country, '')));
+
+-- legs: [{ "from": place id, "to": place id, "mode": "flight|bus|train|foot|heli", "on": "YYYY-MM-DD" }]
+create table if not exists public.travel_journeys (
+  id           uuid primary key default gen_random_uuid(),
+  title        text,
+  travelled_on date not null,
+  legs         jsonb not null default '[]',
+  created_at   timestamptz not null default now()
+);
+-- Locked here too, so this block is safe to run on its own
+alter table public.travel_places   enable row level security;
+alter table public.travel_journeys enable row level security;
+
+
 -- ── Photo buckets (public: anyone with a link can SEE a file; only the server can add or remove) ──
 insert into storage.buckets (id, name, public) values
   ('blog-images',  'blog-images',  true),
