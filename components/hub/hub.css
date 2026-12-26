@@ -27,7 +27,7 @@
 .hubx-hi { font: 500 1.3em var(--ff-hand), cursive; color: var(--hi); }
 .hubx-title { font: 400 2.9em/1 var(--ff-hand-bold), cursive; margin: 0.05em 0 0.35em; text-wrap: balance; }
 .hubx-sub { font: italic 1.05em/1.5 var(--ff-serif), serif; color: var(--sub); margin: 0; }
-.hubx-hint { width: fit-content; font: 700 1.3em var(--ff-hand), cursive; color: var(--hi); margin-top: 0.4em; transform: rotate(-3deg); }
+.hubx-hint { display: flex; align-items: center; gap: 0.3em; width: fit-content; font: 700 1.3em var(--ff-hand), cursive; color: var(--hi); margin-top: 0.4em; transform: rotate(-3deg); }
 
 /* the desk */
 .hubx-desk { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em 1em; margin-top: 1.4em; }

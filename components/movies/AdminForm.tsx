@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import { Search, X, ChevronDown, Check, RefreshCw, Eye, Bookmark, Users, BookOpen, Clapperboard, Building2, Layers, Tag, Music, Sparkles, Flame, MessageCircle, Tv, Clock, Telescope, PenLine, Zap, Laugh, Heart, Shuffle, Flag, Globe } from 'lucide-react'
+import { Search, X, ChevronDown, Check, RefreshCw, Eye, Bookmark, Users, BookOpen, Clapperboard, Building2, Layers, Tag, Music, Sparkles, Flame, MessageCircle, Tv, Clock, Telescope, PenLine, Zap, Laugh, Heart, Shuffle, Flag, Globe, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LogType, LogStatus, TMDBResult, TMDBEpisode, FavoritePerson, MovieLog } from '@/lib/movies.types'
 import DatePicker from './DatePicker'
@@ -353,7 +353,7 @@ function WatchProviderRow({ providers }: {
         {providers.link && (
           <a href={providers.link} target="_blank" rel="noopener noreferrer"
             style={{ marginLeft: 'auto', fontSize: '10px', color: 'rgba(255,255,255,0.2)', fontFamily: 'var(--ff-mono)', textDecoration: 'none', flexShrink: 0 }}>
-            JustWatch ↗
+            JustWatch <ArrowUpRight size={11} style={{ verticalAlign: '-1px' }} />
           </a>
         )}
       </div>

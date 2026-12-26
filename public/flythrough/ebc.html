@@ -90,7 +90,7 @@ svg text{fill:var(--ink);font-family:'Caveat',cursive;font-weight:700;paint-orde
 @media(prefers-reduced-motion:reduce){.stamp.on g,#cue{animation:none}#note,#end{transition:none}}
 </style></head><body>
 <svg id="map" preserveAspectRatio="xMidYMid slice" aria-label="Hand-drawn map of the trail from Lukla to Everest Base Camp"></svg>
-<div class="bar"><a href="/blog/everest-base-camp-2026">← the story</a><button id="auto" type="button">▶ walk it for me</button></div>
+<div class="bar"><a href="/blog/everest-base-camp-2026">← the story</a><button id="auto" type="button">▶&#xFE0E; walk it for me</button></div>
 <div id="alt"><b id="metres">2,860</b> <small>metres</small><svg id="prof" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"></svg><small id="where">Lukla</small></div>
 <div id="title"><h1>Lukla to Base Camp</h1><p>nine days on foot, Oct 2 – 10, 2026</p></div>
 <div id="cue">scroll to walk ↓</div>
@@ -213,7 +213,7 @@ function frame(){
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 let auto=0
-const stopAuto=()=>{cancelAnimationFrame(auto);auto=0;$('#auto').textContent='▶ walk it for me'}
+const stopAuto=()=>{cancelAnimationFrame(auto);auto=0;$('#auto').textContent='▶\uFE0E walk it for me'}
 $('#auto').onclick=()=>{if(auto)return stopAuto();$('#auto').textContent='❚❚ rest a while';let y=scrollY,last=performance.now()
  const step=now=>{y+=(now-last)/1000*innerHeight*.45;last=now;scrollTo(0,y);if(y<document.documentElement.scrollHeight-innerHeight)auto=requestAnimationFrame(step);else stopAuto()};auto=requestAnimationFrame(step)}
 addEventListener('wheel',stopAuto,{passive:true});addEventListener('touchstart',e=>{if(e.target.id!=='auto')stopAuto()},{passive:true})

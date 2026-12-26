@@ -96,7 +96,13 @@ export default function HubDesk({ data }: { data: HubData }) {
           <div className="hubx-hi">you caught me mid-project</div>
           <h1 className="hubx-title">Poke around my desk.</h1>
           <p className="hubx-sub">A bit of everything I like doing.</p>
-          <div className="hubx-hint" aria-hidden="true">↘ pick anything up</div>
+          <div className="hubx-hint" aria-hidden="true">
+            {/* drawn, not typed: phones turn the arrow character into an emoji */}
+            <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 5c5 3 9 7.5 14 13M18.5 8.5c-.2 3.400-.3 6.500-.4 9.700-3.300.1-6.200.2-9.300.6" />
+            </svg>
+            pick anything up
+          </div>
         </header>
 
         <div className="hubx-desk">
@@ -122,7 +128,7 @@ export default function HubDesk({ data }: { data: HubData }) {
             <div className="hubx-stub">
               <div className="hubx-stub-print">
                 <span>ADMIT ONE</span>
-                <strong ref={countRef}>{films ?? '♥'}</strong>
+                <strong ref={countRef}>{films ?? '\u2665\uFE0E'}</strong>
                 <span>SEEN</span>
                 <i className="hubx-barcode" aria-hidden="true" />
               </div>

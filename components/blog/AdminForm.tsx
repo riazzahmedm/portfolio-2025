@@ -14,7 +14,7 @@ const ACCENT_PRESETS = [
 ] as const
 
 // ── Upload button ─────────────────────────────────────────────────────────────
-function UploadButton({ onUploaded }: { onUploaded: (url: string) => void }) {
+function UploadButton({ onUploaded, cover = false }: { onUploaded: (url: string) => void; cover?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
 
@@ -23,7 +23,7 @@ function UploadButton({ onUploaded }: { onUploaded: (url: string) => void }) {
     if (!file) return
     setUploading(true)
     try {
-      const compressed = await compressImage(file)
+      const compressed = await compressImage(file, 1200, 0.82, cover)   // covers are drawn into share pictures
       const form = new FormData()
       form.append('file', compressed)
       const res  = await fetch('/api/blog/upload', { method: 'POST', body: form })
@@ -409,7 +409,7 @@ export default function AdminForm({ initial, existingTags = [], onSuccess }: Pro
         <label style={LABEL}>Cover image</label>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <input value={coverImage} onChange={e => setCoverImage(e.target.value)} placeholder="https://… or upload →" style={{ ...INPUT, flex: 1 }} />
-          <UploadButton onUploaded={url => setCoverImage(url)} />
+          <UploadButton cover onUploaded={url => setCoverImage(url)} />
         </div>
         {coverImage && (
           <img src={coverImage} alt="Cover preview" style={{ marginTop: '10px', width: '100%', maxHeight: '180px', objectFit: 'cover', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }} />

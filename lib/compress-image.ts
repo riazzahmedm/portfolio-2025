@@ -1,4 +1,4 @@
-export function compressImage(file: File, maxWidth = 1200, quality = 0.82): Promise<File> {
+export function compressImage(file: File, maxWidth = 1200, quality = 0.82, forceJpeg = false): Promise<File> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     const objectUrl = URL.createObjectURL(file)
@@ -13,8 +13,14 @@ export function compressImage(file: File, maxWidth = 1200, quality = 0.82): Prom
       const ctx = canvas.getContext('2d')
       if (!ctx) { reject(new Error('Canvas 2D context unavailable')); return }
       ctx.drawImage(img, 0, 0, w, h)
-      // JPEG stays JPEG; anything that may carry transparency (PNG/WebP/GIF) becomes WebP, which keeps alpha and still compresses
-      const wantType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp'
+      // JPEG stays JPEG; anything that may carry transparency (PNG/WebP/GIF) becomes WebP, which keeps alpha and still compresses.
+      // forceJpeg is for photos that next/og has to draw (blog covers): it cannot read WebP
+      const wantType = forceJpeg || file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp'
+      if (wantType === 'image/jpeg') {   // JPEG has no transparency, so put white behind it instead of black
+        ctx.globalCompositeOperation = 'destination-over'
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, w, h)
+      }
       canvas.toBlob(blob => {
         if (!blob) { reject(new Error('Canvas compression failed')); return }
         // Browsers without WebP encoding silently return PNG — trust the blob's real type

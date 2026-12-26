@@ -32,7 +32,7 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 - **ESLint** is expected to report 0 errors and roughly 70 warnings (mostly `react-hooks/set-state-in-effect` and `<img>`). Do not add new ones. `public/**` is ignored.
 - **The service worker (`public/sw.js`) caches only the offline page, on purpose.** Do not add caching for pages or API responses without thinking about admin, shop and stale data. Bump `VERSION` when you change what it caches. It registers in production only, so test it with `npm run build && npm start`, not `npm run dev`.
 - **React style warnings:** do not mix a `border` shorthand with `borderStyle` in one style object that changes between renders.
-- **Admin-only features stay admin-only in both places:** hide the control for visitors (`isAdmin` from `/api/auth/admin`) **and** check `isAdmin()` in the route. Share cards and their routes are admin-only; the blog's copy-link Share is public.
+- **Admin-only features stay admin-only in both places:** hide the control for visitors (`isAdmin` from `/api/auth/admin`) **and** check `isAdmin()` in the route. Film share cards and their routes are admin-only; the blog's copy-link Share and its story picture (`/api/blog-card/[slug]`, drafts admin-only) are public.
 - **Share cards (`next/og`)** fetch fonts from Google at render time, need plain `<img>` tags, and output PNG (1.1 to 1.7 MB for the poster cards). See `lib/share-card.tsx`.
 - **The travel map's dates are private.** Visitors get month and year only, redacted on the server by `buildAtlas`. Never send raw `travel_*` rows to a visitor, and never commit `scripts/travel-seed.local.json` or the `travel-atlas*` mockups (the repo is public).
 - **The trail map is not React.** It is `public/flythrough/ebc.html` (one SVG drawn by script) with its page-free logic in `trail-core.js` (tested by `lib/trail-core.test.ts`). The SVG and the HTML around it share one id space: a repeated id once blanked the walked line and froze the altitude, and a test now forbids it.
@@ -45,7 +45,8 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 - **Section pages** open with the `NavBack` / `ScrollNav` bar (icons are bare 22px `navIcon`s, with a small `navBadge` for counts), then a header, then a search bar plus a Filters button that opens a panel.
 - **Card actions** (edit, delete, share) are round `gc-btn` buttons that appear on hover with a mouse and on tap on touch screens (`useTapReveal`). Destructive actions go through `ConfirmModal`. Use `sonner` toasts for results.
 - **Edit forms** open in a bottom sheet (`components/places/EditSheet.tsx`).
-- **Share cards** are drawn by `next/og` at 1080x1920 from `/api/*-card/[id]` routes and shown in `StoryCardModal`.
+- **Share cards** are drawn by `next/og` at 1080x1920 from `/api/*-card` routes and shown in `StoryCardModal` (Wrapped has its own popup). There are two families, both kept: the older cards (`story-card`, `watched-card` and `hype-card`) and the handmade ones in `lib/cinema-card.tsx` (`ticket-card`, `soon-card`, `blog-card`). `next/og` cannot draw WebP or tile a CSS gradient, so blog covers upload as JPEG and the notebook dots are an SVG.
+- **The Wrapped story video** (admin only, the "Share my <year>" button) is not a `next/og` card: `lib/wrapped-story-draw.ts` draws it on a canvas, `components/movies/WrappedStory.tsx` plays and records it, and the numbers come from `lib/wrapped-story-core.ts` (tested). Posters are loaded with `crossOrigin` and a `?canvas` suffix; without both, recording fails.
 - Respect `prefers-reduced-motion`. Make every screen work at phone width first; the owner uses the app mostly on a phone.
 
 ## How to verify a change
@@ -64,7 +65,7 @@ Riaz's personal site: a portfolio plus several modules (Shop, Movies, Been there
 | Blog | `app/blog/`, `components/blog/`, `lib/blog.server.ts`, `lib/blog-extras.ts` (trail map cards) |
 | Shop | `app/shop/`, `components/shop/`, `app/api/shop/`, `app/api/admin/shop/`, `lib/shop*.ts` |
 | Destinations (travel map) | `app/travel/`, `components/travel/` (`atlas-map.ts` draws on the map, `TravelAtlas.tsx` owns the controls), `lib/travel-core.ts` (pure logic, tested; strips exact dates for visitors), `app/api/travel/` |
-| Share cards | `lib/share-card.tsx`, `app/api/hype-card/`, `app/api/watched-card/`, `app/api/story-card/` |
+| Share cards | `lib/share-card.tsx`, `lib/cinema-card.tsx` (logic in `lib/cinema-card-core.ts`, tested), the `app/api/*-card/` routes |
 | Trail map | `public/flythrough/ebc.html`, `public/flythrough/trail-core.js` |
 | Admin | `app/admin/page.tsx`, `components/admin/`, `lib/admin-auth.ts` |
 | Home page and case studies | `components/sections/`, `lib/data.ts`, `lib/work.ts` |

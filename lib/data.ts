@@ -27,7 +27,7 @@ export const TICKER_ITEMS = [
   '∞',
   'npm run hire-me',
   '∞',
-  'localhost:3000 ♥',
+  'localhost:3000 ♥\uFE0E',
   '∞',
   'git blame → not me',
   '∞',

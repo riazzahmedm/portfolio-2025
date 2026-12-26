@@ -99,7 +99,7 @@ export default function StoryCardModal({
           cursor: pointer; transition: opacity 0.15s;
         }
         .scm-btn:active { opacity: 0.7; }
-        .scm-close {
+        .scm-sheet .scm-close {   /* two classes, so a section's own button colour (the blog's) does not win */
           position: absolute; top: 14px; right: 14px;
           width: 30px; height: 30px; border-radius: 50%;
           border: 1px solid rgba(255,255,255,0.1);

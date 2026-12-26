@@ -158,7 +158,7 @@ export default function LogCard({
         </div>
       </article>
 
-      {showStory && <StoryCardModal log={log} variants={[{ label: 'Classic', url: `/api/story-card/${log.id}` }, { label: 'Poster', url: `/api/watched-card/${log.id}` }]} onClose={() => setShowStory(false)} />}
+      {showStory && <StoryCardModal log={log} variants={[{ label: 'Classic', url: `/api/story-card/${log.id}` }, { label: 'Poster', url: `/api/watched-card/${log.id}` }, { label: 'Ticket', url: `/api/ticket-card/${log.id}` }]} onClose={() => setShowStory(false)} />}
 
       {showPreview && tmdbResult && (
         <TMDBPreviewModal

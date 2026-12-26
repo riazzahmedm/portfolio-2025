@@ -145,7 +145,7 @@ export default function WatchlistCard({
       </div>
     </article>
 
-    {sharing && <StoryCardModal imageUrl={`/api/hype-card/${item.id}`} name={`${item.title} hype`} onClose={() => setSharing(false)} />}
+    {sharing && <StoryCardModal variants={[{ label: 'Super hyped', url: `/api/hype-card/${item.id}` }, { label: 'Coming soon', url: `/api/soon-card/${item.id}` }]} name={`${item.title} hype`} onClose={() => setSharing(false)} />}
 
     {confirmOpen && (
       <ConfirmModal

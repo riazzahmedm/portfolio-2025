@@ -1,13 +1,16 @@
 'use client'
 import PlatformIcon from '@/components/movies/PlatformIcon'
-import { useEffect, useState, useMemo, useRef } from 'react'
-import { Film, Tv, Clock, RefreshCw, Share2, Flame, Download } from 'lucide-react'
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react'
+import { Clock, RefreshCw, Share2, Flame, Download, Play } from 'lucide-react'
 import { navIcon, NAV_ICON_SIZE } from '@/components/ui/nav-icon'
 import type { MovieLog, FavoritePerson } from '@/lib/movies.types'
 import { VIBES, PLATFORMS, DRAWS } from '@/lib/movies.types'
 import ScrollNav from '@/components/ui/ScrollNav'
 import NavBack from '@/components/ui/NavBack'
 import MarqueeHeader from '@/components/movies/MarqueeHeader'
+import { filmsOnly } from '@/lib/wrapped-core'
+import { buildStory } from '@/lib/wrapped-story-core'
+import WrappedStory from '@/components/movies/WrappedStory'
 
 // ── Animation hooks ───────────────────────────────────────────────────────────
 
@@ -213,8 +216,6 @@ function ShareCardModal({
   const topGenres3   = stats.topGenres.slice(0, 3)
   const maxGenreCount = topGenres3[0]?.[1] ?? 1
   const topGenreColor = topGenreName ? (GENRE_COLORS[topGenreName] ?? '#b8a0ff') : '#b8a0ff'
-  const movieRatio   = stats.total > 0 ? (stats.movies / stats.total) * 100 : 50
-
   async function downloadCanvas() {
     await Promise.all([
       document.fonts.load('bold 320px Oswald'),
@@ -304,28 +305,8 @@ function ShareCardModal({
     ctx.fillStyle = 'rgba(255,255,255,0.3)'
     ctx.letterSpacing = '7px'
     ctx.textAlign = 'center'
-    ctx.fillText('FILMS & EPISODES WATCHED', W / 2, y)
+    ctx.fillText('FILMS WATCHED', W / 2, y)
     y += 60
-
-    // ── Movies / Episodes bars ──
-    const barW = CW
-    const moviePct = stats.total > 0 ? stats.movies / stats.total : 0
-    const epPct    = stats.total > 0 ? stats.series / stats.total  : 0
-
-    ctx.fillStyle = 'rgba(255,255,255,0.07)'; rr(L, y, barW, 8, 4)
-    ctx.fillStyle = '#82ff1f';                rr(L, y, Math.round(barW * moviePct), 8, 4)
-    y += 14
-    ctx.fillStyle = 'rgba(255,255,255,0.07)'; rr(L, y, barW, 8, 4)
-    ctx.fillStyle = '#b8a0ff';                rr(L, y, Math.round(barW * epPct), 8, 4)
-    y += 36
-
-    ctx.font = '400 22px "Space Mono"'
-    ctx.letterSpacing = '2px'
-    ctx.textAlign = 'left';  ctx.fillStyle = '#82ff1f'
-    ctx.fillText(`${stats.movies} movies`, L, y)
-    ctx.textAlign = 'right'; ctx.fillStyle = '#b8a0ff'
-    ctx.fillText(`${stats.series} episodes`, R, y)
-    y += 56
 
     // ── Divider ──
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'
@@ -510,19 +491,7 @@ function ShareCardModal({
             {stats.total}
           </div>
           <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '7px', letterSpacing: '0.2em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', marginTop: '6px' }}>
-            films &amp; episodes watched
-          </div>
-        </div>
-
-        {/* Movies vs Episodes ratio bar */}
-        <div style={{ position: 'relative', width: '100%' }}>
-          <div style={{ height: '4px', borderRadius: '2px', overflow: 'hidden', marginBottom: '5px', display: 'flex' }}>
-            <div style={{ height: '100%', width: `${movieRatio}%`, background: '#82ff1f' }} />
-            <div style={{ height: '100%', flex: 1, background: '#b8a0ff' }} />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '8px', color: '#82ff1f', letterSpacing: '0.1em' }}>{stats.movies} movies</span>
-            <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '8px', color: '#b8a0ff', letterSpacing: '0.1em' }}>{stats.series} episodes</span>
+            films watched
           </div>
         </div>
 
@@ -630,7 +599,7 @@ function ShareCardModal({
 
 // helper so ShareCardModal can reference the return type
 type WrappedStats = {
-  total: number; movies: number; series: number; rewatches: number; totalHrs: number
+  total: number; rewatches: number; totalHrs: number
   topGenres: [string, number][]; topGenre: [string, number] | null
   vibeCounts: [string, number][]; vibeTotal: number
   topPeople: { person: import('@/lib/movies.types').FavoritePerson; count: number }[]
@@ -653,9 +622,9 @@ export default function WrappedPage() {
   const [loading,   setLoading]   = useState(true)
   const [yearScope,    setYearScope]    = useState<string>('all')
   const [monthScope,   setMonthScope]   = useState<string>('all')
-  const [sectionFilter, setSectionFilter] = useState<'all' | 'movie' | 'series'>('all')
 
   const [shareOpen, setShareOpen] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)   // the share image is the owner's tool, so only the admin gets the Share button
   useEffect(() => { fetch('/api/auth/admin').then(r => r.json()).then(d => setIsAdmin(!!d.authed)).catch(() => {}) }, [])
 
@@ -669,25 +638,10 @@ export default function WrappedPage() {
   const [decadeVisible,   setDecadeVisible]   = useState(false)
   const [ratingVisible,   setRatingVisible]   = useState(false)
 
-  // Reset bar animations when section filter changes so they re-play.
-  useEffect(() => {
-    setGenreVisible(false)
-    setVibeVisible(false)
-    setTimelineVisible(false)
-    setRatingVisible(false)
-    const t = setTimeout(() => {
-      setGenreVisible(true)
-      setVibeVisible(true)
-      setTimelineVisible(true)
-      setRatingVisible(true)
-    }, 80)
-    return () => clearTimeout(t)
-  }, [sectionFilter])
-
   useEffect(() => {
     fetch('/api/movies?all=true')
       .then(r => r.json())
-      .then(d => { setLogs(Array.isArray(d) ? d : []); setLoading(false) })
+      .then(d => { setLogs(Array.isArray(d) ? filmsOnly(d as MovieLog[]) : []); setLoading(false) })
       .catch(() => setLoading(false))
   }, [])
 
@@ -719,33 +673,26 @@ export default function WrappedPage() {
   const stats = useMemo(() => {
     if (!filteredLogs.length) return null
 
-    const movies  = filteredLogs.filter(l => l.type === 'movie')
-    const series  = filteredLogs.filter(l => l.type === 'series')
     const rewatches = filteredLogs.filter(l => l.rewatch).length
 
-    // Runtime (in minutes → hours). Fall back to typical lengths when not stored.
+    // Runtime (in minutes → hours). Fall back to a typical length when not stored.
     const totalMins = filteredLogs.reduce((acc, l) => {
-      const mins = l.runtime && l.runtime > 0 ? l.runtime : (l.type === 'series' ? 45 : 105)
+      const mins = l.runtime && l.runtime > 0 ? l.runtime : 105
       return acc + mins
     }, 0)
     const totalHrs  = Math.round(totalMins / 60)
 
-    // Subset used by Genre, Vibe, and Timeline sections
-    const sectionLogs = sectionFilter === 'all'
-      ? filteredLogs
-      : filteredLogs.filter(l => l.type === sectionFilter)
-
     // Top genres — exclude Drama since it appears in almost every title
-    const allGenres = sectionLogs.flatMap(l => l.genres ?? []).filter(g => g && g !== 'Drama')
+    const allGenres = filteredLogs.flatMap(l => l.genres ?? []).filter(g => g && g !== 'Drama')
     const topGenres = count(allGenres).slice(0, 8)
 
     // Vibes
-    const allVibes = sectionLogs.map(l => l.vibe).filter(Boolean) as string[]
+    const allVibes = filteredLogs.map(l => l.vibe).filter(Boolean) as string[]
     const vibeCounts = count(allVibes)
     const vibeTotal  = allVibes.length
 
     // Favorite people
-    const allPeople = filteredLogs.filter(l => l.type === 'movie').map(l => l.favorite_person).filter(Boolean) as FavoritePerson[]
+    const allPeople = filteredLogs.map(l => l.favorite_person).filter(Boolean) as FavoritePerson[]
     const personMap: Record<number, { person: FavoritePerson; count: number }> = {}
     allPeople.forEach(p => {
       if (!personMap[p.id]) personMap[p.id] = { person: p, count: 0 }
@@ -755,7 +702,7 @@ export default function WrappedPage() {
 
     // Monthly activity
     const monthMap: Record<string, number> = {}
-    sectionLogs.forEach(l => {
+    filteredLogs.forEach(l => {
       const ym = l.watched_on.slice(0, 7)
       monthMap[ym] = (monthMap[ym] ?? 0) + 1
     })
@@ -776,10 +723,9 @@ export default function WrappedPage() {
     const drawCounts = count(allDraws).slice(0, 6)
 
     // Loved/masterpiece movies, first-time watches only — shared base for actors + directors
-    const trustedLogs  = filteredLogs.filter(l => l.type === 'movie')
-    const allActors    = trustedLogs.flatMap(l => l.cast_names ?? []).filter(Boolean)
+    const allActors    = filteredLogs.flatMap(l => l.cast_names ?? []).filter(Boolean)
     const topActors    = count(allActors).slice(0, 5)
-    const allDirectors = trustedLogs.map(l => l.director).filter(Boolean) as string[]
+    const allDirectors = filteredLogs.map(l => l.director).filter(Boolean) as string[]
     const topDirectors = count(allDirectors).slice(0, 3)
 
     // ── Day-of-week heatmap ──
@@ -841,7 +787,7 @@ export default function WrappedPage() {
 
     // ── TMDB rating vs vibe ──
     const vibeRatingMap: Record<string, number[]> = {}
-    sectionLogs.forEach(l => {
+    filteredLogs.forEach(l => {
       if (!l.vibe || !l.tmdb_rating) return
       if (!vibeRatingMap[l.vibe]) vibeRatingMap[l.vibe] = []
       vibeRatingMap[l.vibe].push(l.tmdb_rating)
@@ -857,8 +803,6 @@ export default function WrappedPage() {
 
     return {
       total: filteredLogs.length,
-      movies: movies.length,
-      series: series.length,
       rewatches,
       totalHrs,
       topGenres,
@@ -881,7 +825,12 @@ export default function WrappedPage() {
       hiddenGem,
       maxInOneDay,
     }
-  }, [filteredLogs, sectionFilter])
+  }, [filteredLogs])
+
+  // The story video is about one year: the chosen one, or the latest when "All Time" is chosen
+  const storyYear = yearScope === 'all' ? availableYears[0] : yearScope
+  const story = useMemo(() => (storyOpen && storyYear ? buildStory(logs, storyYear) : null), [storyOpen, logs, storyYear])
+  const closeStory = useCallback(() => setStoryOpen(false), [])
 
   const scopeLabel  = yearScope === 'all'
     ? 'all time'
@@ -1037,13 +986,23 @@ export default function WrappedPage() {
           {stats ? (
             <BigNumber
               value={heroCount}
-              label={`film${stats.total === 1 ? '' : 's'} & episodes watched`}
+              label={`film${stats.total === 1 ? '' : 's'} watched`}
               sub={scopeLabel}
             />
           ) : (
             <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>
               Nothing logged {yearScope === 'all' ? 'yet' : `in ${yearScope}`}.
             </div>
+          )}
+
+          {stats && isAdmin && (
+            <button type="button" onClick={() => setStoryOpen(true)} style={{
+              marginTop: '28px', display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '0 24px',
+              borderRadius: '100px', cursor: 'pointer', border: '1px solid rgba(255,200,97,0.5)', background: 'rgba(255,200,97,0.12)',
+              color: '#ffc861', fontSize: '11px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.14em', textTransform: 'uppercase',
+            }}>
+              <Play size={13} /> Share my {storyYear}
+            </button>
           )}
         </section>
 
@@ -1055,8 +1014,6 @@ export default function WrappedPage() {
                 display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px',
               }}>
                 {[
-                  { icon: <Film size={15} />, value: stats.movies, label: 'Movies' },
-                  { icon: <Tv size={15} />,   value: stats.series,  label: 'Episodes' },
                   ...(stats.totalHrs > 0 ? [{ icon: <Clock size={15} />, value: `~${stats.totalHrs}h`, label: 'Watched' }] : []),
                   ...(stats.rewatches > 0 ? [{ icon: <RefreshCw size={15} />, value: stats.rewatches, label: 'Rewatches' }] : []),
                   ...(stats.streak.days > 1 ? [{ icon: <Flame size={15} />, value: `${stats.streak.days}d`, label: 'Best streak' }] : []),
@@ -1141,29 +1098,6 @@ export default function WrappedPage() {
               )
             })()}
 
-            {/* ── Section filter toggle (Genre / Vibe / Timeline) ── */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '40px' }}>
-              <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.18em', color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase', marginRight: '4px' }}>
-                Filter
-              </span>
-              {(['all', 'movie', 'series'] as const).map(f => {
-                const on = sectionFilter === f
-                const labels = { all: 'All', movie: 'Movies', series: 'Episodes' }
-                return (
-                  <button key={f} onClick={() => setSectionFilter(f)} style={{
-                    padding: '5px 14px', borderRadius: '100px', cursor: 'pointer',
-                    border: `1px solid ${on ? 'rgba(226,114,91,0.5)' : 'rgba(255,255,255,0.08)'}`,
-                    background: on ? 'rgba(226,114,91,0.1)' : 'transparent',
-                    color: on ? '#e2725b' : 'rgba(255,255,255,0.35)',
-                    fontSize: '11px', fontFamily: 'var(--ff-mono)', letterSpacing: '0.1em',
-                    textTransform: 'uppercase', transition: 'all 0.18s',
-                  }}>
-                    {labels[f]}
-                  </button>
-                )
-              })}
-            </div>
-
             {/* ── Top Genre ── */}
             {stats.topGenre && (
               <AnimSection delay={0} style={{ marginBottom: '80px' }} onVisible={() => setGenreVisible(true)}>
@@ -1200,7 +1134,7 @@ export default function WrappedPage() {
                         fontFamily: 'var(--ff-mono)', fontSize: '12px', letterSpacing: '0.14em',
                         color: 'rgba(255,255,255,0.35)', marginTop: '10px',
                       }}>
-                        {stats.topGenre[1]} {stats.topGenre[1] === 1 ? 'entry' : 'entries'} · your most-watched genre
+                        {stats.topGenre[1]} {stats.topGenre[1] === 1 ? 'film' : 'films'} · your most-watched genre
                       </div>
                     </div>
 
@@ -1249,7 +1183,7 @@ export default function WrappedPage() {
                             {vibe.label}
                           </div>
                           <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: 'rgba(255,255,255,0.3)', marginTop: '4px', letterSpacing: '0.12em' }}>
-                            Your most common feeling · {pct}% of rated entries
+                            Your most common feeling · {pct}% of rated films
                           </div>
                         </div>
                       </div>
@@ -1366,7 +1300,7 @@ export default function WrappedPage() {
                             {person.role}
                           </div>
                           <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', color: '#ffc861', marginTop: '8px', letterSpacing: '0.12em' }}>
-                            appeared in {cnt} {cnt === 1 ? 'entry' : 'entries'}
+                            appeared in {cnt} {cnt === 1 ? 'film' : 'films'}
                           </div>
                         </div>
                       </div>
@@ -1414,7 +1348,7 @@ export default function WrappedPage() {
                         {MONTHS[Number(stats.peakMonth[0].slice(5, 7)) - 1]}
                       </span>
                       <span style={{ fontFamily: 'var(--ff-mono)', fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)' }}>
-                        Your most active month · {stats.peakMonth[1]} {stats.peakMonth[1] === 1 ? 'entry' : 'entries'}
+                        Your most active month · {stats.peakMonth[1]} {stats.peakMonth[1] === 1 ? 'film' : 'films'}
                       </span>
                     </div>
                   )}
@@ -1703,6 +1637,8 @@ export default function WrappedPage() {
             )}
 
             {/* ── Share card modal ── */}
+            {story && isAdmin && <WrappedStory story={story} onClose={closeStory} />}
+
             {shareOpen && stats && (
               <ShareCardModal
                 stats={stats}
@@ -1724,7 +1660,7 @@ export default function WrappedPage() {
                 Wrapped
               </div>
               <div style={{ fontFamily: 'var(--ff-mono)', fontSize: '10px', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.15)', marginTop: '10px', textTransform: 'uppercase' }}>
-                {scopeLabel} · {stats.total} entries
+                {scopeLabel} · {stats.total} films
               </div>
             </AnimSection>
           </>
